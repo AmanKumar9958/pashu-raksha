@@ -106,23 +106,22 @@ export default function CitizenProfileScreen() {
 
         {/* 4. Account Actions */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>ACCOUNT</Text>
 
-          <TouchableOpacity style={styles.actionItem}>
+          {/* <TouchableOpacity style={styles.actionItem}>
             <View style={[styles.iconBox, { backgroundColor: '#E6F4FE' }]}>
               <Ionicons name="document-text-outline" size={20} color="#3B82F6" />
             </View>
             <Text style={styles.actionLabel}>My Reports</Text>
             <Ionicons name="chevron-forward" size={18} color="#CCC" />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
 
-          <TouchableOpacity style={styles.actionItem}>
+          {/* <TouchableOpacity style={styles.actionItem}>
             <View style={[styles.iconBox, { backgroundColor: '#F3E8FF' }]}>
               <Ionicons name="notifications-outline" size={20} color="#A855F7" />
             </View>
             <Text style={styles.actionLabel}>Notifications</Text>
             <Ionicons name="chevron-forward" size={18} color="#CCC" />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
 
           <TouchableOpacity style={styles.actionItem}>
             <View style={[styles.iconBox, { backgroundColor: '#E1FBF2' }]}>

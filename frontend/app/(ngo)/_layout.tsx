@@ -14,6 +14,7 @@ export default function NgoLayout() {
 				// Inactive tabs ka color gray (#9CA3AF)
 				tabBarInactiveTintColor: '#9CA3AF',
 				headerShown: false,
+				sceneStyle: { backgroundColor: '#FFFFFF' },
 				tabBarStyle: {
 					backgroundColor: '#FFFFFF',
 					borderTopWidth: 1,

@@ -106,7 +106,7 @@ function InitialLayout() {
   return (
     <>
       <Stack
-        screenOptions={{ headerShown: false }}
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#FFFFFF' } }}
         screenListeners={{
           state: () => {
             if (!isNavigationReady) setIsNavigationReady(true);
