@@ -5,6 +5,7 @@ import { useUser, useAuth } from '@clerk/clerk-expo';
 import axios from 'axios';
 import { API_URL } from '../../constants';
 import ScreenTransition from '../../components/ScreenTransition';
+import { useLanguage } from '../../lib/i18n';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -26,6 +27,7 @@ const parseCaseDetails = (raw?: string): { condition: string; notes: string } =>
 export default function NgoCasesScreen() {
 	const { user } = useUser();
 	const { getToken } = useAuth();
+	const { t, translateStatus } = useLanguage();
 	const getTokenRef = useRef(getToken);
 	getTokenRef.current = getToken;
 	const [ongoingCases, setOngoingCases] = useState<any[]>([]);
@@ -135,7 +137,7 @@ export default function NgoCasesScreen() {
 				<View style={styles.headerRow}>
 					<Text style={styles.animalType}>{item.animalType}</Text>
 					<View style={[styles.statusBadge, item.status === 'PENDING' ? styles.pendingBadge : styles.progressBadge]}>
-						<Text style={styles.statusText}>{item.status}</Text>
+						<Text style={styles.statusText}>{translateStatus(item.status)}</Text>
 					</View>
 				</View>
 				<Text style={styles.description} numberOfLines={1}>{item.description}</Text>
@@ -147,7 +149,7 @@ export default function NgoCasesScreen() {
 							handleResolve(item._id);
 						}}
 					>
-						<Text style={styles.btnText}>Resolve</Text>
+						<Text style={styles.btnText}>{t('resolve')}</Text>
 					</TouchableOpacity>
 					<TouchableOpacity 
 						style={[styles.btn, styles.transferBtn]} 
@@ -156,7 +158,7 @@ export default function NgoCasesScreen() {
 							handleTransferInitiate(item._id);
 						}}
 					>
-						<Text style={styles.btnText}>Transfer</Text>
+						<Text style={styles.btnText}>{t('transfer')}</Text>
 					</TouchableOpacity>
 				</View>
 			</View>
@@ -206,7 +208,7 @@ export default function NgoCasesScreen() {
 		<ScreenTransition>
 			<View style={styles.container}>
 				<View style={styles.header}>
-					<Text style={styles.title}>NGO Case Center</Text>
+					<Text style={styles.title}>{t('ngoCaseCenter')}</Text>
 					<TouchableOpacity onPress={onRefresh}>
 						<Ionicons name="refresh" size={24} color="#1A1C1E" />
 					</TouchableOpacity>
@@ -220,7 +222,7 @@ export default function NgoCasesScreen() {
 					>
 						<Ionicons name="pulse-outline" size={16} color={activeTab === 'active' ? '#1A1C1E' : '#9CA3AF'} />
 						<Text style={[styles.tabText, activeTab === 'active' && styles.tabTextActive]}>
-							Active ({ongoingCases.length})
+							{t('active')} ({ongoingCases.length})
 						</Text>
 					</TouchableOpacity>
 					<TouchableOpacity
@@ -229,7 +231,7 @@ export default function NgoCasesScreen() {
 					>
 						<Ionicons name="checkmark-done-outline" size={16} color={activeTab === 'completed' ? '#1A1C1E' : '#9CA3AF'} />
 						<Text style={[styles.tabText, activeTab === 'completed' && styles.tabTextActive]}>
-							Completed ({completedCases.length})
+							{t('completed')} ({completedCases.length})
 						</Text>
 					</TouchableOpacity>
 				</View>
@@ -244,7 +246,7 @@ export default function NgoCasesScreen() {
 						ongoingCases.length === 0 ? (
 							<View style={styles.emptyContainer}>
 								<Ionicons name="paw-outline" size={60} color="#E5E7EB" />
-								<Text style={styles.emptyText}>No active cases assigned.</Text>
+								<Text style={styles.emptyText}>{t('noActiveCases')}</Text>
 							</View>
 						) : (
 							ongoingCases.map((item) => renderOngoingItem({ item }))
@@ -253,7 +255,7 @@ export default function NgoCasesScreen() {
 						completedCases.length === 0 ? (
 							<View style={styles.emptyContainer}>
 								<Ionicons name="archive-outline" size={60} color="#E5E7EB" />
-								<Text style={styles.emptyText}>No completed cases yet.</Text>
+								<Text style={styles.emptyText}>{t('noCompletedCases')}</Text>
 							</View>
 						) : (
 							completedCases.map(renderCompletedItem)
@@ -303,18 +305,18 @@ export default function NgoCasesScreen() {
 										<View style={styles.detailItem}>
 											<Ionicons name="calendar-outline" size={18} color="#00F0D1" />
 											<View style={{ marginLeft: 10, flex: 1 }}>
-												<Text style={styles.detailLabel}>Posted On</Text>
-												<Text style={styles.detailValue}>{selectedCase?.createdAt ? new Date(selectedCase.createdAt).toLocaleDateString() : 'N/A'}</Text>
+												<Text style={styles.detailLabel}>{t('postedOn')}</Text>
+												<Text style={styles.detailValue}>{selectedCase?.createdAt ? new Date(selectedCase.createdAt).toLocaleDateString() : t('na')}</Text>
 											</View>
 										</View>
 										<View style={styles.detailItem}>
 											<Ionicons name="time-outline" size={18} color="#00F0D1" />
 											<View style={{ marginLeft: 10, flex: 1 }}>
-												<Text style={styles.detailLabel}>Accepted On</Text>
+												<Text style={styles.detailLabel}>{t('acceptedOn')}</Text>
 												<Text style={styles.detailValue}>
 													{selectedCase?.acceptedAt 
 														? new Date(selectedCase.acceptedAt).toLocaleDateString() 
-														: (selectedCase?.updatedAt ? new Date(selectedCase.updatedAt).toLocaleDateString() : 'N/A')}
+														: (selectedCase?.updatedAt ? new Date(selectedCase.updatedAt).toLocaleDateString() : t('na'))}
 												</Text>
 											</View>
 										</View>
@@ -323,8 +325,8 @@ export default function NgoCasesScreen() {
 									<View style={styles.detailItem}>
 										<Ionicons name="person-outline" size={18} color="#00F0D1" />
 										<View style={{ marginLeft: 10, flex: 1 }}>
-											<Text style={styles.detailLabel}>Reported By</Text>
-											<Text style={styles.detailValue}>{selectedCase?.reporterID?.name || 'Anonymous'}</Text>
+											<Text style={styles.detailLabel}>{t('reportedBy')}</Text>
+											<Text style={styles.detailValue}>{selectedCase?.reporterID?.name || t('anonymous')}</Text>
 										</View>
 									</View>
 
@@ -332,7 +334,7 @@ export default function NgoCasesScreen() {
 										<View style={[styles.detailItem, { marginTop: 12 }]}>
 											<Ionicons name="location-outline" size={18} color="#00F0D1" />
 											<View style={{ marginLeft: 10, flex: 1 }}>
-												<Text style={styles.detailLabel}>Location</Text>
+												<Text style={styles.detailLabel}>{t('location')}</Text>
 												<Text style={styles.detailValue}>{selectedCase.locationText}</Text>
 											</View>
 										</View>
@@ -346,7 +348,7 @@ export default function NgoCasesScreen() {
 											<View style={styles.contactInfo}>
 												<Ionicons name="call-outline" size={18} color="#00F0D1" />
 												<View style={{ marginLeft: 10 }}>
-													<Text style={styles.detailLabel}>Reporter Contact</Text>
+													<Text style={styles.detailLabel}>{t('reporterContact')}</Text>
 													<Text style={styles.detailValue}>{selectedCase.reporterID.phone}</Text>
 												</View>
 											</View>
@@ -361,13 +363,13 @@ export default function NgoCasesScreen() {
 										const parsed = parseCaseDetails(selectedCase?.description);
 										return (
 											<>
-												<Text style={styles.descriptionTitle}>Condition</Text>
+												<Text style={styles.descriptionTitle}>{t('condition')}</Text>
 												<View style={styles.conditionBox}>
-													<Text style={styles.conditionText}>{parsed.condition || 'Not specified'}</Text>
+													<Text style={styles.conditionText}>{parsed.condition || t('notSpecified')}</Text>
 												</View>
 												{parsed.notes ? (
 													<>
-														<Text style={[styles.descriptionTitle, { marginTop: 14 }]}>Additional Notes</Text>
+														<Text style={[styles.descriptionTitle, { marginTop: 14 }]}>{t('additionalNotes')}</Text>
 														<Text style={styles.modalDescription}>{parsed.notes}</Text>
 													</>
 												) : null}
@@ -376,7 +378,7 @@ export default function NgoCasesScreen() {
 									})()}
 
 									<TouchableOpacity style={styles.closeBtn} onPress={() => setDetailModalVisible(false)}>
-										<Text style={styles.closeBtnText}>Close Details</Text>
+										<Text style={styles.closeBtnText}>{t('closeDetails')}</Text>
 									</TouchableOpacity>
 								</View>
 							</ScrollView>
@@ -389,7 +391,7 @@ export default function NgoCasesScreen() {
 					<View style={styles.modalOverlay}>
 						<View style={styles.modalContent}>
 							<View style={styles.modalHeader}>
-								<Text style={styles.modalTitle}>Select NGO to Transfer</Text>
+								<Text style={styles.modalTitle}>{t('selectNgoTransfer')}</Text>
 								<TouchableOpacity onPress={() => setTransferModalVisible(false)}>
 									<Ionicons name="close" size={24} color="#000" />
 								</TouchableOpacity>

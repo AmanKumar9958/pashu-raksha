@@ -6,6 +6,8 @@ import { useAuth, useUser } from '@clerk/clerk-expo';
 import { useBackendUserProfile } from '../../lib/useBackendUserProfile';
 import CustomModal from '@/components/CustomModal';
 import ScreenTransition from '../../components/ScreenTransition';
+import LanguageSelectorModal from '../../components/LanguageSelectorModal';
+import { useLanguage } from '../../lib/i18n';
 import axios from 'axios';
 import { API_URL } from '../../constants';
 
@@ -16,7 +18,9 @@ export default function NGOProfileScreen() {
   const router = useRouter();
   const { signOut, getToken } = useAuth();
   const { profile, loading, refetch } = useBackendUserProfile();
+  const { t, language } = useLanguage();
   const [logoutModalVisible, setLogoutModalVisible] = useState(false);
+  const [languageModalVisible, setLanguageModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [detailsModalVisible, setDetailsModalVisible] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -115,14 +119,18 @@ export default function NGOProfileScreen() {
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <CustomModal
           visible={logoutModalVisible}
-          title="Logout"
-          message="Are you sure you want to logout from Pashu Raksha?"
+          title={t('logout')}
+          message={t('ngoLogoutConfirm')}
           type="danger"
           onCancel={() => setLogoutModalVisible(false)}
           onConfirm={async () => {
             setLogoutModalVisible(false);
             await signOut();
           }}
+        />
+        <LanguageSelectorModal
+          visible={languageModalVisible}
+          onClose={() => setLanguageModalVisible(false)}
         />
 
         {/* 1. Clean Profile Header — Photo + Name + Badge only */}
@@ -168,7 +176,7 @@ export default function NGOProfileScreen() {
             <View style={styles.badgeRow}>
               <Ionicons name="shield-checkmark" size={14} color="#00F0D1" />
               <Text style={styles.ngoTitle}>
-                {ngoDetails?.isVerified ? 'Verified Rescue Partner' : 'NGO Representative'}
+                {ngoDetails?.isVerified ? t('verifiedPartner') : t('ngoRepresentative')}
               </Text>
             </View>
           </View>
@@ -179,17 +187,17 @@ export default function NGOProfileScreen() {
           <View style={styles.statCard}>
             <View style={[styles.statDot, { backgroundColor: '#EF4444' }]} />
             <Text style={styles.statValue}>{stats?.active ?? 0}</Text>
-            <Text style={styles.statLabel}>Active Cases</Text>
+            <Text style={styles.statLabel}>{t('activeCases')}</Text>
           </View>
           <View style={styles.statCard}>
             <View style={[styles.statDot, { backgroundColor: '#10B981' }]} />
             <Text style={[styles.statValue, { color: '#10B981' }]}>{stats?.solved ?? 0}</Text>
-            <Text style={styles.statLabel}>Cases Solved</Text>
+            <Text style={styles.statLabel}>{t('casesSolved')}</Text>
           </View>
           <View style={styles.statCard}>
             <View style={[styles.statDot, { backgroundColor: '#3B82F6' }]} />
             <Text style={[styles.statValue, { color: '#3B82F6' }]}>{stats?.transferred ?? 0}</Text>
-            <Text style={styles.statLabel}>Transferred</Text>
+            <Text style={styles.statLabel}>{t('transferred')}</Text>
           </View>
         </View>
 
@@ -200,20 +208,31 @@ export default function NGOProfileScreen() {
         >
           <View style={styles.seeDetailsBtnInner}>
             <Ionicons name="document-text-outline" size={20} color="#00F0D1" />
-            <Text style={styles.seeDetailsBtnText}>See Details</Text>
+            <Text style={styles.seeDetailsBtnText}>{t('seeDetails')}</Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
         </TouchableOpacity>
 
         {/* 4. NGO Dashboard Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>NGO DASHBOARD</Text>
+          <Text style={styles.sectionTitle}>{t('ngoDashboard')}</Text>
 
           <TouchableOpacity style={styles.actionItem} onPress={() => router.push('/(ngo)/notifications')}>
             <View style={[styles.iconBox, { backgroundColor: '#F3E8FF' }]}>
               <Ionicons name="chatbubbles-outline" size={20} color="#A855F7" />
             </View>
-            <Text style={styles.actionLabel}>Team Communication</Text>
+            <Text style={styles.actionLabel}>{t('teamCommunication')}</Text>
+            <Ionicons name="chevron-forward" size={18} color="#CCC" />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.actionItem} onPress={() => setLanguageModalVisible(true)}>
+            <View style={[styles.iconBox, { backgroundColor: '#E1FBF2' }]}>
+              <Ionicons name="globe-outline" size={20} color="#059669" />
+            </View>
+            <Text style={styles.actionLabel}>{t('language')}</Text>
+            <Text style={{ marginRight: 8, color: '#9CA3AF', fontSize: 13 }}>
+              {language === 'hi' ? 'हिन्दी' : 'English'}
+            </Text>
             <Ionicons name="chevron-forward" size={18} color="#CCC" />
           </TouchableOpacity>
 
@@ -221,7 +240,7 @@ export default function NGOProfileScreen() {
             <View style={[styles.iconBox, { backgroundColor: '#FFF7ED' }]}>
               <Ionicons name="settings-outline" size={20} color="#F97316" />
             </View>
-            <Text style={styles.actionLabel}>Profile Settings</Text>
+            <Text style={styles.actionLabel}>{t('profileSettings')}</Text>
             <Ionicons name="chevron-forward" size={18} color="#CCC" />
           </TouchableOpacity>
         </View>
@@ -230,7 +249,7 @@ export default function NGOProfileScreen() {
           style={styles.logoutBtn}
           onPress={() => setLogoutModalVisible(true)}
         >
-          <Text style={styles.logoutText}>Safe Log Out</Text>
+          <Text style={styles.logoutText}>{t('safeLogOut')}</Text>
         </TouchableOpacity>
 
         <Text style={styles.version}>Pashu Raksha NGO Portal • v2.0.0</Text>
@@ -249,7 +268,7 @@ export default function NGOProfileScreen() {
         >
           <View style={styles.editModalBody}>
             <View style={styles.editModalHeader}>
-              <Text style={styles.editModalTitle}>Edit Facility Details</Text>
+              <Text style={styles.editModalTitle}>{t('editFacilityDetails')}</Text>
               <TouchableOpacity
                 onPress={() => setEditModalVisible(false)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -331,7 +350,7 @@ export default function NGOProfileScreen() {
           <View style={styles.detailsModalBody}>
             <View style={styles.modalHandle} />
             <View style={styles.detailsModalHeader}>
-              <Text style={styles.detailsModalTitle}>NGO Details</Text>
+              <Text style={styles.detailsModalTitle}>{t('ngoDetails')}</Text>
               <View style={styles.detailsHeaderActions}>
                 <TouchableOpacity
                   style={styles.detailsHeaderEditBtn}
@@ -341,7 +360,7 @@ export default function NGOProfileScreen() {
                   }}
                 >
                   <Ionicons name="create-outline" size={16} color="#1A1C1E" />
-                  <Text style={styles.detailsHeaderEditText}>Edit</Text>
+                  <Text style={styles.detailsHeaderEditText}>{t('edit')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.detailsHeaderCloseBtn}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../lib/i18n';
 
 interface CustomModalProps {
   visible: boolean;
@@ -12,6 +13,7 @@ interface CustomModalProps {
 }
 
 export default function CustomModal({ visible, title, message, type, onConfirm, onCancel }: CustomModalProps) {
+  const { t } = useLanguage();
   const iconName = type === 'success' ? 'checkmark-circle' : type === 'danger' ? 'log-out' : 'alert-circle';
   const iconColor = type === 'success' ? '#10B981' : type === 'danger' ? '#EF4444' : '#F59E0B';
 
@@ -28,7 +30,7 @@ export default function CustomModal({ visible, title, message, type, onConfirm, 
 
           <View style={styles.btnRow}>
             <TouchableOpacity style={styles.cancelBtn} onPress={onCancel}>
-              <Text style={styles.cancelText}>Cancel</Text>
+              <Text style={styles.cancelText}>{t('cancel')}</Text>
             </TouchableOpacity>
             
             <TouchableOpacity 
@@ -36,7 +38,7 @@ export default function CustomModal({ visible, title, message, type, onConfirm, 
               onPress={onConfirm}
             >
               <Text style={styles.confirmText}>
-                {type === 'danger' ? 'Logout' : 'Continue'}
+                {type === 'danger' ? t('logout') : t('confirm')}
               </Text>
             </TouchableOpacity>
           </View>

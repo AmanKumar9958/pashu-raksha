@@ -8,6 +8,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import axios from 'axios';
 import { useBackendUserProfile } from '../lib/useBackendUserProfile';
+import { LanguageProvider } from '../lib/i18n';
 import { API_URL } from '../constants';
 
 // Ensure OAuth deep linking works on native platforms
@@ -142,11 +143,13 @@ const styles = StyleSheet.create({
 
 export default function RootLayout() {
   return (
-    <ClerkProvider 
-      publishableKey={CLERK_PUBLISHABLE_KEY} 
-      tokenCache={tokenCache}
-    >
-      <InitialLayout />
-    </ClerkProvider>
+    <LanguageProvider>
+      <ClerkProvider 
+        publishableKey={CLERK_PUBLISHABLE_KEY} 
+        tokenCache={tokenCache}
+      >
+        <InitialLayout />
+      </ClerkProvider>
+    </LanguageProvider>
   );
 }

@@ -2,9 +2,11 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../../lib/i18n';
 
 export default function NgoLayout() {
 	const insets = useSafeAreaInsets();
+	const { t } = useLanguage();
 
 	return (
 		<Tabs
@@ -33,7 +35,7 @@ export default function NgoLayout() {
 			<Tabs.Screen
 				name="home"
 				options={{
-					title: 'Home',
+					title: t('tabHome'),
 					tabBarIcon: ({ color, size }) => (
 						<Ionicons name="home" size={size} color={color} />
 					),
@@ -44,7 +46,7 @@ export default function NgoLayout() {
 			<Tabs.Screen
 				name="cases"
 				options={{
-					title: 'Cases',
+					title: t('tabCases'),
 					tabBarIcon: ({ color, size }) => (
 						// Shield ki jagah Dog House (paw) ya business icon use kar sakte hain
 						<Ionicons name="paw" size={size} color={color} />
@@ -55,7 +57,7 @@ export default function NgoLayout() {
 			<Tabs.Screen
 				name="profile"
 				options={{
-					title: 'Profile',
+					title: t('tabProfile'),
 					tabBarIcon: ({ color, size }) => (
 						<Ionicons name="person" size={size} color={color} />
 					),

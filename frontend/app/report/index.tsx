@@ -7,6 +7,7 @@ import { useRouter } from 'expo-router';
 import axios from 'axios';
 import { useAuth } from '@clerk/clerk-expo';
 import { API_URL } from '../../constants';
+import { useLanguage } from '../../lib/i18n';
 
 const COMMON_ANIMALS = ['Dog', 'Cat', 'Cow', 'Horse', 'Buffalo', 'Goat', 'Monkey', 'Bird', 'Donkey', 'Other'];
 
@@ -37,6 +38,7 @@ const CONDITION_TO_CATEGORY: Record<string, 'Injured' | 'Sick' | 'Accident' | 'O
 export default function ReportFormScreen() {
 	const router = useRouter();
 	const { getToken } = useAuth();
+	const { t } = useLanguage();
 	const [loading, setLoading] = useState(false);
 	const [image, setImage] = useState<string | null>(null);
 	const [imageBase64, setImageBase64] = useState<string | null>(null);
@@ -173,7 +175,7 @@ export default function ReportFormScreen() {
 			<TouchableOpacity onPress={() => router.back()}>
 				<Ionicons name="arrow-back" size={24} color="#1A1C1E" />
 			</TouchableOpacity>
-			<Text style={styles.title}>Report Incident</Text>
+			<Text style={styles.title}>{t('reportIncident')}</Text>
 		</View>
 
 		{/* Image Upload Area — Preview or Placeholder */}
@@ -189,13 +191,13 @@ export default function ReportFormScreen() {
 				<TouchableOpacity style={styles.imageOptionBtn} onPress={captureImage}>
 					<View style={styles.imageOptionInner}>
 						<Ionicons name="camera" size={30} color="#10B981" />
-						<Text style={styles.imageOptionText}>Take Photo</Text>
+						<Text style={styles.imageOptionText}>{t('takePhoto')}</Text>
 					</View>
 				</TouchableOpacity>
 				<TouchableOpacity style={styles.imageOptionBtn} onPress={pickImage}>
 					<View style={styles.imageOptionInner}>
 						<Ionicons name="images" size={30} color="#6366F1" />
-						<Text style={styles.imageOptionText}>Gallery</Text>
+						<Text style={styles.imageOptionText}>{t('gallery')}</Text>
 					</View>
 				</TouchableOpacity>
 			</View>
@@ -203,7 +205,7 @@ export default function ReportFormScreen() {
 
 		{/* Animal Type — Chips */}
 		<View style={styles.inputGroup}>
-			<Text style={styles.label}>What animal is it?</Text>
+			<Text style={styles.label}>{t('whatAnimal')}</Text>
 			<View style={styles.chipsContainer}>
 				{COMMON_ANIMALS.map((animal) => (
 					<TouchableOpacity
@@ -218,7 +220,7 @@ export default function ReportFormScreen() {
 			{animalType === 'Other' && (
 				<TextInput
 					style={[styles.input, { marginTop: 10 }]}
-					placeholder="Type animal name..."
+					placeholder={t('typeAnimalName')}
 					value={customAnimal}
 					onChangeText={setCustomAnimal}
 				/>
@@ -227,17 +229,17 @@ export default function ReportFormScreen() {
 
 		{/* Condition — Dropdown Selector */}
 		<View style={styles.inputGroup}>
-			<Text style={styles.label}>Condition of the animal</Text>
+			<Text style={styles.label}>{t('conditionOfAnimal')}</Text>
 			<TouchableOpacity style={styles.dropdownBtn} onPress={() => setShowConditionModal(true)}>
 				<Text style={[styles.dropdownBtnText, !selectedCondition && { color: '#9CA3AF' }]}>
-					{selectedCondition || 'Select condition...'}
+					{selectedCondition || t('selectCondition')}
 				</Text>
 				<Ionicons name="chevron-down" size={20} color="#6B7280" />
 			</TouchableOpacity>
 			{selectedCondition === 'Other' && (
 				<TextInput
 					style={[styles.input, { marginTop: 10 }]}
-					placeholder="Describe the condition..."
+					placeholder={t('describeCondition')}
 					value={customCondition}
 					onChangeText={setCustomCondition}
 				/>
@@ -246,7 +248,7 @@ export default function ReportFormScreen() {
 			{selectedCondition && selectedCondition !== 'Other' && (
 				<TextInput
 					style={[styles.input, styles.textAreaSmall, { marginTop: 10 }]}
-					placeholder="Any additional details? (optional)"
+					placeholder={t('additionalDetailsOptional')}
 					multiline
 					numberOfLines={2}
 					value={description}
@@ -259,7 +261,7 @@ export default function ReportFormScreen() {
 		<Modal visible={showConditionModal} transparent animationType="slide">
 			<TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setShowConditionModal(false)}>
 				<View style={styles.modalContent}>
-					<Text style={styles.modalTitle}>Select Condition</Text>
+					<Text style={styles.modalTitle}>{t('selectCondition')}</Text>
 					<FlatList
 						data={COMMON_CONDITIONS}
 						keyExtractor={(item) => item}
@@ -283,11 +285,11 @@ export default function ReportFormScreen() {
 
 		{/* Location — Crisp label */}
 		<View style={styles.inputGroup}>
-			<Text style={styles.label}>📍 Animal's location</Text>
-			<Text style={styles.labelHint}>Landmark, street, or area name</Text>
+			<Text style={styles.label}>{t('animalLocation')}</Text>
+			<Text style={styles.labelHint}>{t('landmarkHint')}</Text>
 			<TextInput
 			style={[styles.input, styles.textAreaSmall]}
-			placeholder="e.g. Near City Mall, MG Road"
+			placeholder={t('locationPlaceholder')}
 			multiline
 			numberOfLines={2}
 			value={locationText}
@@ -299,7 +301,7 @@ export default function ReportFormScreen() {
 		<View style={styles.locationBadge}>
 			<Ionicons name="location" size={16} color={location ? "#059669" : "#DC2626"} />
 			<Text style={[styles.locationStatusText, { color: location ? "#059669" : "#DC2626" }]}>
-			{location ? "GPS location captured ✓" : "Fetching GPS..."}
+			{location ? `${t('gpsCaptured')} ✓` : t('fetchingGps')}
 			</Text>
 		</View>
 
@@ -312,7 +314,7 @@ export default function ReportFormScreen() {
 			{loading ? (
 			<ActivityIndicator color="#FFF" />
 			) : (
-			<Text style={styles.submitText}>Submit Report</Text>
+			<Text style={styles.submitText}>{t('submitReport')}</Text>
 			)}
 		</TouchableOpacity>
 		</ScrollView>

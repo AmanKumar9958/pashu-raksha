@@ -8,6 +8,7 @@ import { useBackendUserProfile } from '../../lib/useBackendUserProfile';
 import axios from 'axios';
 import { API_URL } from '../../constants';
 import ScreenTransition from '../../components/ScreenTransition';
+import { useLanguage } from '../../lib/i18n';
 
 type CaseItem = {
   _id: string;
@@ -23,6 +24,7 @@ export default function CitizenHome() {
   const { user, isLoaded: isUserLoaded } = useUser();
   const { getToken, isLoaded: isAuthLoaded, isSignedIn } = useAuth();
   const { profile, loading } = useBackendUserProfile();
+  const { t, translateStatus } = useLanguage();
   const [myCases, setMyCases] = useState<CaseItem[]>([]);
   const [stories, setStories] = useState<CaseItem[]>([]);
   const [savedThisMonth, setSavedThisMonth] = useState(0);
@@ -38,9 +40,9 @@ export default function CitizenHome() {
   }), []);
 
   const formatLocation = (coordinates?: number[]) => {
-    if (!coordinates || coordinates.length < 2) return 'Location unavailable';
+    if (!coordinates || coordinates.length < 2) return t('locationUnavailable');
     const [lng, lat] = coordinates;
-    if (typeof lat !== 'number' || typeof lng !== 'number') return 'Location unavailable';
+    if (typeof lat !== 'number' || typeof lng !== 'number') return t('locationUnavailable');
     return `Lat ${lat.toFixed(3)}, Lng ${lng.toFixed(3)}`;
   };
 
@@ -118,7 +120,7 @@ export default function CitizenHome() {
         </View>
         <View style={[styles.statusBadge, { backgroundColor: status.bg }]}>
           <Ionicons name={status.icon as any} size={14} color={status.text} />
-          <Text style={[styles.statusText, { color: status.text }]}>{status.label}</Text>
+          <Text style={[styles.statusText, { color: status.text }]}>{translateStatus(normalizedStatus)}</Text>
         </View>
       </TouchableOpacity>
     );
@@ -148,7 +150,7 @@ export default function CitizenHome() {
               </View>
             )}
             <View style={{ marginLeft: 12 }}>
-              <Text style={styles.welcomeText}>Welcome back,</Text>
+              <Text style={styles.welcomeText}>{t('welcomeBackComma')}</Text>
               <Text style={styles.userName}>{profile?.name || user?.fullName || 'there'} 🐾</Text>
             </View>
           </View>
@@ -160,8 +162,8 @@ export default function CitizenHome() {
 
         {/* 2. Emergency Help Card */}
         <View style={styles.emergencyCard}>
-          <Text style={styles.emergencyTitle}>Emergency Help</Text>
-          <Text style={styles.emergencySub}>Spot an animal in distress? Report it immediately.</Text>
+          <Text style={styles.emergencyTitle}>{t('emergencyHelp')}</Text>
+          <Text style={styles.emergencySub}>{t('emergencySub')}</Text>
           <TouchableOpacity 
             style={styles.reportBtn} 
             onPress={() => router.push('/report')}
@@ -169,13 +171,13 @@ export default function CitizenHome() {
             <View style={styles.reportIconCircle}>
               <Ionicons name="megaphone" size={20} color="#000" />
             </View>
-            <Text style={styles.reportBtnText}>REPORT EMERGENCY</Text>
+            <Text style={styles.reportBtnText}>{t('reportEmergency')}</Text>
           </TouchableOpacity>
         </View>
 
         {/* 3. My Reported Cases Section */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>My Reported Cases</Text>
+          <Text style={styles.sectionTitle}>{t('myReportedCases')}</Text>
           <View style={styles.sectionActions}>
             <TouchableOpacity
               style={styles.refreshBtn}
@@ -189,13 +191,13 @@ export default function CitizenHome() {
               )}
             </TouchableOpacity>
             <TouchableOpacity onPress={() => router.push('/(citizen)/cases')}>
-              <Text style={styles.seeAll}>See All</Text>
+              <Text style={styles.seeAll}>{t('seeAll')}</Text>
             </TouchableOpacity>
           </View>
         </View>
 
         {myCases.length === 0 ? (
-          <Text style={styles.emptyText}>No reports yet.</Text>
+          <Text style={styles.emptyText}>{t('noReportsYet')}</Text>
         ) : (
           myCases.slice(0, 3).map((item) => (
             <View key={item._id}>{renderCaseItem(item)}</View>
@@ -204,10 +206,10 @@ export default function CitizenHome() {
 
         {/* 4. Success Stories Section */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Success Stories</Text>
+          <Text style={styles.sectionTitle}>{t('successStories')}</Text>
           <View style={styles.savedCount}>
             <Ionicons name="heart" size={14} color="#00F0D1" />
-            <Text style={styles.savedCountText}> {savedThisMonth} Saved this month</Text>
+            <Text style={styles.savedCountText}> {savedThisMonth} {t('savedThisMonth')}</Text>
           </View>
         </View>
 
@@ -216,7 +218,7 @@ export default function CitizenHome() {
             <ActivityIndicator size="small" color="#00F0D1" />
           </View>
         ) : stories.length === 0 ? (
-          <Text style={styles.emptyText}>No success stories yet.</Text>
+          <Text style={styles.emptyText}>{t('noSuccessStories')}</Text>
         ) : (
           <FlatList
             horizontal
@@ -232,7 +234,7 @@ export default function CitizenHome() {
                     <Ionicons name="paw" size={10} color="#000" />
                     <Text style={styles.storyTagText}>{String(item.category || 'RESOLVED').toUpperCase()}</Text>
                   </View>
-                  <Text style={styles.storyTitle} numberOfLines={1}>Rescue Resolved</Text>
+                  <Text style={styles.storyTitle} numberOfLines={1}>{t('rescueResolved')}</Text>
                   <Text style={styles.storyDesc} numberOfLines={2}>{item.description}</Text>
                 </LinearGradient>
               </View>

@@ -6,6 +6,7 @@ import { useUser, useAuth } from '@clerk/clerk-expo'; // Logo fetch & API token
 import { useBackendUserProfile } from '../../lib/useBackendUserProfile'; // Real-time DB data ke liye
 import ScreenTransition from '../../components/ScreenTransition';
 import HoldToRescueButton from '../../components/HoldToRescueButton';
+import { useLanguage } from '../../lib/i18n';
 import axios from 'axios';
 import { API_URL } from '../../constants';
 import { Alert } from 'react-native';
@@ -40,6 +41,7 @@ export default function NGOHome() {
   const { user } = useUser();
   const { getToken } = useAuth();
   const { profile, loading, refetch } = useBackendUserProfile();
+  const { t } = useLanguage();
 
   const [urgentCases, setUrgentCases] = useState<any[]>([]);
   const [selectedCase, setSelectedCase] = useState<any>(null);
@@ -78,18 +80,18 @@ export default function NGOHome() {
       await axios.put(`${API_URL}/cases/${caseId}/accept`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      Alert.alert('Success', 'Case has been pushed to your Ongoing flow!', [
-        { text: 'View Ongoing', onPress: () => router.push('/(ngo)/cases') },
-        { text: 'OK' }
+      Alert.alert(t('success'), t('caseAcceptedMsg'), [
+        { text: t('viewOngoing'), onPress: () => router.push('/(ngo)/cases') },
+        { text: t('ok') }
       ]);
       fetchUrgentCases();
       refetch(); // Update global DB stats
     } catch (err: any) {
       if (err.response?.status === 409) {
-        Alert.alert('Too slow', 'Another NGO already accepted this case.');
+        Alert.alert(t('tooSlow'), t('alreadyAccepted'));
         fetchUrgentCases();
       } else {
-        Alert.alert('Error', 'Unable to accept this case at the moment.');
+        Alert.alert(t('error'), t('unableToAccept'));
       }
     }
   };
@@ -117,7 +119,7 @@ export default function NGOHome() {
               style={styles.logo}
             />
             <View style={{ marginLeft: 12 }}>
-              <Text style={styles.welcomeText}>Welcome back,</Text>
+              <Text style={styles.welcomeText}>{t('welcomeBackComma')}</Text>
               {/* Real-time Name from DB */}
               <Text style={styles.ngoName}>{profile?.name || user?.fullName} 🏠</Text>
             </View>
@@ -132,22 +134,22 @@ export default function NGOHome() {
         <View style={styles.nearbyCard}>
           <View style={styles.nearbyInfo}>
             <View style={styles.iconRow}>
-              <Text style={styles.nearbyTitle}>Nearby Cases</Text>
+              <Text style={styles.nearbyTitle}>{t('nearbyCases')}</Text>
             </View>
-            <Text style={styles.nearbySub}>Check for distress reports within your rescue zone.</Text>
+            <Text style={styles.nearbySub}>{t('nearbyCasesSub')}</Text>
           </View>
           <TouchableOpacity
             style={styles.checkBtn}
             onPress={() => router.push('/(ngo)/cases')}
           >
-            <Text style={styles.checkBtnText}>CHECK NOW</Text>
+            <Text style={styles.checkBtnText}>{t('checkNow')}</Text>
             <Ionicons name="search" size={18} color="#000" />
           </TouchableOpacity>
         </View>
 
         {/* Urgent Reports Section */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Urgent Reports</Text>
+          <Text style={styles.sectionTitle}>{t('urgentReports')}</Text>
           <TouchableOpacity onPress={() => { refetch(); fetchUrgentCases(); }}>
             <Ionicons name="refresh" size={20} color="#00F0D1" />
           </TouchableOpacity>
@@ -156,11 +158,11 @@ export default function NGOHome() {
         {urgentCases.length === 0 ? (
           <View style={{ alignItems: 'center', marginVertical: 30 }}>
             <Ionicons name="shield-checkmark" size={50} color="#E5E7EB" />
-            <Text style={{ color: '#9CA3AF', marginTop: 10 }}>No urgent cases nearby. Great!</Text>
+            <Text style={{ color: '#9CA3AF', marginTop: 10 }}>{t('noUrgentCases')}</Text>
           </View>
         ) : (
           urgentCases.map((caseItem) => {
-            let distanceLabel = 'Calculating...';
+            let distanceLabel = t('calculating');
             const myCoords = profile?.location?.coordinates;
             const caseCoords = caseItem.location?.coordinates;
 
@@ -194,10 +196,10 @@ export default function NGOHome() {
                     <Ionicons name="pin" size={12} /> {caseItem.locationText || 'Location unknown'}
                   </Text>
                   <View style={styles.caseFooter}>
-                    <Text style={styles.timeText}>Hold to rescue</Text>
+                    <Text style={styles.timeText}>{t('holdToRescueHint')}</Text>
                     <HoldToRescueButton
-                      label="Rescue"
-                      holdingLabel="Hold..."
+                      label={t('rescue')}
+                      holdingLabel={t('holdShort')}
                       duration={1500}
                       onComplete={() => handleRescue(caseItem._id)}
                       style={styles.viewBtn}
@@ -210,7 +212,7 @@ export default function NGOHome() {
           })
         )}
 
-        <Text style={styles.footerNote}>Fetching real-time data from Pashu Raksha DB.</Text>
+        <Text style={styles.footerNote}>{t('fetchingRealtime')}</Text>
       </ScrollView>
 
       {/* Case Details Modal */}
@@ -259,9 +261,9 @@ export default function NGOHome() {
                   <View style={styles.detailItem}>
                     <Ionicons name="calendar-outline" size={18} color="#00F0D1" />
                     <View style={{ marginLeft: 10, flex: 1 }}>
-                      <Text style={styles.detailLabel}>Posted On</Text>
+                      <Text style={styles.detailLabel}>{t('postedOn')}</Text>
                       <Text style={styles.detailValue}>
-                        {selectedCase?.createdAt ? new Date(selectedCase.createdAt).toLocaleDateString() : 'N/A'}
+                        {selectedCase?.createdAt ? new Date(selectedCase.createdAt).toLocaleDateString() : t('na')}
                       </Text>
                     </View>
                   </View>
@@ -269,9 +271,9 @@ export default function NGOHome() {
                   <View style={styles.detailItem}>
                     <Ionicons name="person-outline" size={18} color="#00F0D1" />
                     <View style={{ marginLeft: 10, flex: 1 }}>
-                      <Text style={styles.detailLabel}>Reported By</Text>
+                      <Text style={styles.detailLabel}>{t('reportedBy')}</Text>
                       <Text style={styles.detailValue} numberOfLines={2}>
-                        {selectedCase?.reporterID?.name || (typeof selectedCase?.reporterID === 'string' ? 'Loading Name...' : 'Anonymous')}
+                        {selectedCase?.reporterID?.name || (typeof selectedCase?.reporterID === 'string' ? t('loading') : t('anonymous'))}
                       </Text>
                     </View>
                   </View>
@@ -282,8 +284,8 @@ export default function NGOHome() {
                 <View style={[styles.detailItem, { marginBottom: 15 }]}>
                   <Ionicons name="location-outline" size={18} color="#00F0D1" />
                   <View style={{ marginLeft: 10, flex: 1 }}>
-                    <Text style={styles.detailLabel}>Location</Text>
-                    <Text style={styles.detailValue}>{selectedCase?.locationText || 'Location not specified'}</Text>
+                    <Text style={styles.detailLabel}>{t('location')}</Text>
+                    <Text style={styles.detailValue}>{selectedCase?.locationText || t('locationNotSpecified')}</Text>
                   </View>
                 </View>
 
@@ -291,14 +293,14 @@ export default function NGOHome() {
                   const parsed = parseCaseDetails(selectedCase?.description);
                   return (
                     <>
-                      <Text style={styles.descriptionTitle}>Condition</Text>
+                      <Text style={styles.descriptionTitle}>{t('condition')}</Text>
                       <View style={styles.conditionBox}>
-                        <Text style={styles.conditionText}>{parsed.condition || 'Not specified'}</Text>
+                        <Text style={styles.conditionText}>{parsed.condition || t('notSpecified')}</Text>
                       </View>
 
                       {parsed.notes ? (
                         <>
-                          <Text style={[styles.descriptionTitle, { marginTop: 14 }]}>Additional Notes</Text>
+                          <Text style={[styles.descriptionTitle, { marginTop: 14 }]}>{t('additionalNotes')}</Text>
                           <Text style={styles.modalDescription}>{parsed.notes}</Text>
                         </>
                       ) : null}
@@ -309,8 +311,8 @@ export default function NGOHome() {
                 <View style={{ height: 24 }} />
 
                 <HoldToRescueButton
-                  label="Hold to Accept Rescue"
-                  holdingLabel="Keep holding..."
+                  label={t('holdToAcceptRescue')}
+                  holdingLabel={t('keepHolding')}
                   duration={1500}
                   onComplete={() => {
                     if (selectedCase?._id) {

@@ -5,13 +5,17 @@ import { useAuth, useUser } from '@clerk/clerk-expo';
 import { useBackendUserProfile } from '../../lib/useBackendUserProfile';
 import CustomModal from '@/components/CustomModal';
 import ScreenTransition from '../../components/ScreenTransition';
+import LanguageSelectorModal from '../../components/LanguageSelectorModal';
+import { useLanguage } from '../../lib/i18n';
 import { useFocusEffect } from 'expo-router';
 
 export default function CitizenProfileScreen() {
   const { user } = useUser();
   const { signOut } = useAuth();
   const { profile, loading, refetch } = useBackendUserProfile();
+  const { t, language } = useLanguage();
   const [logoutModalVisible, setLogoutModalVisible] = useState(false);
+  const [languageModalVisible, setLanguageModalVisible] = useState(false);
 
   // Auto-refresh profile data when this tab gains focus
   useFocusEffect(
@@ -35,14 +39,18 @@ export default function CitizenProfileScreen() {
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <CustomModal
           visible={logoutModalVisible}
-          title="Logout"
-          message="Are you sure you want to logout?"
+          title={t('logout')}
+          message={t('logoutConfirm')}
           type="danger"
           onCancel={() => setLogoutModalVisible(false)}
           onConfirm={async () => {
             setLogoutModalVisible(false);
             await signOut();
           }}
+        />
+        <LanguageSelectorModal
+          visible={languageModalVisible}
+          onClose={() => setLanguageModalVisible(false)}
         />
 
         {/* 1. Profile Header Section */}
@@ -60,7 +68,7 @@ export default function CitizenProfileScreen() {
               </TouchableOpacity> */}
             </View>
             <Text style={styles.userName}>{profile?.name || user?.fullName}</Text>
-            <Text style={styles.userTitle}>Citizen Volunteer</Text>
+            <Text style={styles.userTitle}>{t('citizenVolunteer')}</Text>
           </View>
         </View>
 
@@ -92,11 +100,11 @@ export default function CitizenProfileScreen() {
         <View style={styles.gridContainer}>
           <View style={styles.gridItem}>
             <Text style={styles.gridNumber}>{profile?.stats?.solved ?? 0}</Text>
-            <Text style={styles.gridLabel}>Cases Solved</Text>
+            <Text style={styles.gridLabel}>{t('casesSolved')}</Text>
           </View>
           <View style={styles.gridItem}>
             <Text style={styles.gridNumber}>{profile?.stats?.filed ?? 0}</Text>
-            <Text style={styles.gridLabel}>Reports Filed</Text>
+            <Text style={styles.gridLabel}>{t('reportsFiled')}</Text>
           </View>
           {/* <View style={styles.gridItem}>
             <Text style={styles.gridNumber}>{profile?.stats?.saved ?? 0}</Text>
@@ -123,12 +131,12 @@ export default function CitizenProfileScreen() {
             <Ionicons name="chevron-forward" size={18} color="#CCC" />
           </TouchableOpacity> */}
 
-          <TouchableOpacity style={styles.actionItem}>
+          <TouchableOpacity style={styles.actionItem} onPress={() => setLanguageModalVisible(true)}>
             <View style={[styles.iconBox, { backgroundColor: '#E1FBF2' }]}>
               <Ionicons name="globe-outline" size={20} color="#059669" />
             </View>
-            <Text style={styles.actionLabel}>Language</Text>
-            <Text style={styles.subLabel}>English</Text>
+            <Text style={styles.actionLabel}>{t('language')}</Text>
+            <Text style={styles.subLabel}>{language === 'hi' ? 'हिन्दी' : 'English'}</Text>
             <Ionicons name="chevron-forward" size={18} color="#CCC" />
           </TouchableOpacity>
         </View>
@@ -137,7 +145,7 @@ export default function CitizenProfileScreen() {
           style={styles.logoutBtn}
           onPress={() => setLogoutModalVisible(true)}
         >
-          <Text style={styles.logoutText}>Log Out</Text>
+          <Text style={styles.logoutText}>{t('logOut')}</Text>
         </TouchableOpacity>
 
         <Text style={styles.version}>v1.0.0 • Pashu Raksha</Text>

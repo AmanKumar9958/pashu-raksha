@@ -6,10 +6,12 @@ import { useRouter } from 'expo-router';
 import axios from 'axios';
 import { API_URL } from '../../constants';
 import ScreenTransition from '../../components/ScreenTransition';
+import { useLanguage } from '../../lib/i18n';
 
 export default function NgoNotificationsScreen() {
 	const router = useRouter();
 	const { getToken } = useAuth();
+	const { t } = useLanguage();
 	const getTokenRef = useRef(getToken);
 	getTokenRef.current = getToken;
 	const [notifications, setNotifications] = useState<any[]>([]);
@@ -68,14 +70,14 @@ export default function NgoNotificationsScreen() {
 				<View style={styles.iconBox}>
 					<Ionicons name="swap-horizontal" size={20} color="#00F0D1" />
 				</View>
-				<Text style={styles.notifType}>Case Transfer Request</Text>
+				<Text style={styles.notifType}>{t('transferRequestTitle')}</Text>
 				<Text style={styles.time}>{new Date(item.createdAt).toLocaleDateString()}</Text>
 			</View>
 
 			<View style={styles.caseInfo}>
-				<Text style={styles.senderName}>{item.sender?.name} wants to transfer a case:</Text>
+				<Text style={styles.senderName}>{item.sender?.name} {t('wantsToTransfer')}</Text>
 				<Text style={styles.caseDesc} numberOfLines={2}>"{item.caseId?.description}" ({item.caseId?.animalType})</Text>
-				{item.message && <Text style={styles.senderMsg}>Message: {item.message}</Text>}
+				{item.message && <Text style={styles.senderMsg}>{t('messageLabel')} {item.message}</Text>}
 			</View>
 
 			{item.status === 'PENDING' ? (
@@ -84,19 +86,19 @@ export default function NgoNotificationsScreen() {
 						style={[styles.actionBtn, styles.declineBtn]} 
 						onPress={() => handleRespond(item._id, 'DECLINED')}
 					>
-						<Text style={styles.declineText}>Decline</Text>
+						<Text style={styles.declineText}>{t('decline')}</Text>
 					</TouchableOpacity>
 					<TouchableOpacity 
 						style={[styles.actionBtn, styles.acceptBtn]} 
 						onPress={() => handleRespond(item._id, 'ACCEPTED')}
 					>
-						<Text style={styles.acceptText}>Accept</Text>
+						<Text style={styles.acceptText}>{t('accept')}</Text>
 					</TouchableOpacity>
 				</View>
 			) : (
 				<View style={styles.statusRow}>
 					<Text style={[styles.statusText, { color: item.status === 'ACCEPTED' ? '#10B981' : '#EF4444' }]}>
-						{item.status === 'ACCEPTED' ? 'ACCEPTED' : 'DECLINED'}
+						{item.status === 'ACCEPTED' ? t('accepted') : t('declined')}
 					</Text>
 				</View>
 			)}
@@ -110,7 +112,7 @@ export default function NgoNotificationsScreen() {
 					<TouchableOpacity onPress={() => router.back()}>
 						<Ionicons name="arrow-back" size={24} color="#1A1C1E" />
 					</TouchableOpacity>
-					<Text style={styles.title}>Notifications</Text>
+					<Text style={styles.title}>{t('notifications')}</Text>
 					<TouchableOpacity onPress={onRefresh}>
 						<Ionicons name="refresh" size={20} color="#00F0D1" />
 					</TouchableOpacity>
@@ -125,7 +127,7 @@ export default function NgoNotificationsScreen() {
 					ListEmptyComponent={
 						<View style={styles.emptyContainer}>
 							<Ionicons name="notifications-off-outline" size={60} color="#E5E7EB" />
-							<Text style={styles.emptyText}>No new notifications.</Text>
+							<Text style={styles.emptyText}>{t('noNotifications')}</Text>
 						</View>
 					}
 				/>

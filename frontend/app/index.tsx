@@ -10,6 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useOAuth, useSignIn } from '@clerk/clerk-expo';
+import { useLanguage } from '../lib/i18n';
 
 const { height } = Dimensions.get('window');
 
@@ -27,6 +28,7 @@ const useWarmUpBrowser = () => {
 
 export default function LoginScreen() {
   useWarmUpBrowser();
+  const { language, setLanguage, t } = useLanguage();
 
   const [role, setRole] = useState<'Volunteer' | 'NGO'>('Volunteer');
   const [showPassword, setShowPassword] = useState(false);
@@ -156,12 +158,19 @@ export default function LoginScreen() {
           <View style={styles.pawBadge}>
             <Ionicons name="paw" size={20} color="#00F0D1" />
           </View>
+          <TouchableOpacity
+            style={styles.langToggle}
+            onPress={() => setLanguage(language === 'en' ? 'hi' : 'en')}
+          >
+            <Ionicons name="globe-outline" size={14} color="#1A1C1E" />
+            <Text style={styles.langToggleText}>{language === 'en' ? 'हिन्दी' : 'English'}</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Form Section */}
         <View style={styles.formContainer}>
-          <Text style={styles.welcomeTitle}>Welcome Back</Text>
-          <Text style={styles.subTitle}>Please enter your details to sign in.</Text>
+          <Text style={styles.welcomeTitle}>{t('welcomeBack')}</Text>
+          <Text style={styles.subTitle}>{t('loginSubtitle')}</Text>
 
           {/* Role Toggle */}
           <View style={styles.toggleWrapper}>
@@ -170,14 +179,14 @@ export default function LoginScreen() {
               onPress={() => handleRoleSelect('Volunteer')}
               disabled={isLoggingIn || isGoogleLoading}
             >
-              <Text style={[styles.toggleText, role === 'Volunteer' && styles.activeToggleText]}>Volunteer</Text>
+              <Text style={[styles.toggleText, role === 'Volunteer' && styles.activeToggleText]}>{t('volunteer')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.toggleBtn, role === 'NGO' && styles.activeToggle]}
               onPress={() => handleRoleSelect('NGO')}
               disabled={isLoggingIn || isGoogleLoading}
             >
-              <Text style={[styles.toggleText, role === 'NGO' && styles.activeToggleText]}>NGO</Text>
+              <Text style={[styles.toggleText, role === 'NGO' && styles.activeToggleText]}>{t('ngo')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -195,20 +204,20 @@ export default function LoginScreen() {
                   source={{ uri: 'https://cdn-icons-png.flaticon.com/512/300/300221.png' }}
                   style={styles.googleIcon}
                 />
-                <Text style={styles.googleText}>Google</Text>
+                <Text style={styles.googleText}>{t('google')}</Text>
               </>
             )}
           </TouchableOpacity>
 
           <View style={styles.divider}>
             <View style={styles.line} />
-            <Text style={styles.orText}>Or continue with</Text>
+            <Text style={styles.orText}>{t('orContinueWith')}</Text>
             <View style={styles.line} />
           </View>
 
           {/* Inputs */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Email Address</Text>
+            <Text style={styles.label}>{t('emailAddress')}</Text>
             <View style={styles.inputWrapper}>
               <Ionicons name="mail-outline" size={20} color="#9CA3AF" />
               <TextInput
@@ -226,7 +235,7 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Password</Text>
+            <Text style={styles.label}>{t('password')}</Text>
             <View style={styles.inputWrapper}>
               <Ionicons name="lock-closed-outline" size={20} color="#9CA3AF" />
               <TextInput
@@ -251,7 +260,7 @@ export default function LoginScreen() {
               onPress={onForgotPasswordPress}
               disabled={isLoggingIn || isGoogleLoading}
             >
-              <Text style={styles.forgotText}>Forgot Password?</Text>
+              <Text style={styles.forgotText}>{t('forgotPassword')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -265,7 +274,7 @@ export default function LoginScreen() {
               <ActivityIndicator size="small" color="#000" />
             ) : (
               <>
-                <Text style={styles.signInText}>Sign In</Text>
+                <Text style={styles.signInText}>{t('signIn')}</Text>
                 <Ionicons name="arrow-forward" size={18} color="#000" />
               </>
             )}
@@ -286,6 +295,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF', padding: 10, borderRadius: 20,
     shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 10, elevation: 5
   },
+  langToggle: {
+    position: 'absolute', top: 50, right: 20,
+    backgroundColor: '#FFF', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20,
+    flexDirection: 'row', alignItems: 'center', gap: 5,
+    shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 10, elevation: 5
+  },
+  langToggleText: { fontSize: 12, fontWeight: '700', color: '#1A1C1E' },
   formContainer: { paddingHorizontal: 25, marginTop: -20 },
   welcomeTitle: { fontSize: 28, fontWeight: 'bold', textAlign: 'center', color: '#1A1C1E' },
   subTitle: { fontSize: 14, color: '#666', textAlign: 'center', marginTop: 8, marginBottom: 30 },

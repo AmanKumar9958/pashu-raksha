@@ -5,10 +5,12 @@ import { useUser, useAuth } from '@clerk/clerk-expo';
 import axios from 'axios';
 import { API_URL } from '../../constants';
 import ScreenTransition from '../../components/ScreenTransition';
+import { useLanguage } from '../../lib/i18n';
 
 export default function CitizenCasesScreen() {
 	const { user } = useUser();
 	const { getToken } = useAuth();
+	const { t, translateStatus } = useLanguage();
 	const getTokenRef = useRef(getToken);
 	getTokenRef.current = getToken;
 	const [cases, setCases] = useState<any[]>([]);
@@ -57,13 +59,13 @@ export default function CitizenCasesScreen() {
 				<View style={styles.headerRow}>
 					<Text style={styles.animalType}>{item.animalType}</Text>
 					<View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '15' }]}>
-						<Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>{item.status}</Text>
+						<Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>{translateStatus(item.status)}</Text>
 					</View>
 				</View>
 				<Text style={styles.description} numberOfLines={2}>{item.description}</Text>
 				<View style={styles.footerRow}>
 					<Ionicons name="location-outline" size={14} color="#6B7280" />
-					<Text style={styles.location} numberOfLines={1}>{item.locationText || 'Location details'}</Text>
+					<Text style={styles.location} numberOfLines={1}>{item.locationText || t('locationDetails')}</Text>
 				</View>
 				<View style={styles.dateRow}>
 					<Text style={styles.date}>{new Date(item.createdAt).toLocaleDateString()}</Text>
@@ -86,7 +88,7 @@ export default function CitizenCasesScreen() {
 		<ScreenTransition>
 			<View style={styles.container}>
 				<View style={styles.header}>
-					<Text style={styles.title}>My Reported Cases</Text>
+					<Text style={styles.title}>{t('myReportedCases')}</Text>
 					<TouchableOpacity onPress={onRefresh}>
 						<Ionicons name="refresh" size={24} color="#1A1C1E" />
 					</TouchableOpacity>
@@ -103,7 +105,7 @@ export default function CitizenCasesScreen() {
 					ListEmptyComponent={
 						<View style={styles.emptyContainer}>
 							<Ionicons name="document-text-outline" size={60} color="#E5E7EB" />
-							<Text style={styles.emptyText}>You haven't reported any cases yet.</Text>
+							<Text style={styles.emptyText}>{t('haventReportedYet')}</Text>
 						</View>
 					}
 				/>

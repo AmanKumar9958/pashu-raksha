@@ -18,11 +18,13 @@ import * as SecureStore from 'expo-secure-store';
 import { useAuth, useUser } from '@clerk/clerk-expo';
 import { API_URL } from '../constants/index';
 import CustomModal from '@/components/CustomModal';
+import { useLanguage } from '../lib/i18n';
 
 export default function DetailsScreen() {
   const router = useRouter();
   const { getToken, isLoaded: authLoaded, isSignedIn } = useAuth();
   const { user, isLoaded: userLoaded } = useUser();
+  const { t } = useLanguage();
 
   const [role, setRole] = useState<'citizen' | 'NGO'>('citizen');
   const [phone, setPhone] = useState('');
@@ -248,30 +250,30 @@ export default function DetailsScreen() {
         automaticallyAdjustKeyboardInsets
       >
         <Image source={require('../assets/images/logo.png')} style={styles.heroImage} />
-        <Text style={styles.header}>Final Steps 🐾</Text>
-        <Text style={styles.subHeader}>Confirm your role and phone to continue.</Text>
+        <Text style={styles.header}>{t('finalSteps')} 🐾</Text>
+        <Text style={styles.subHeader}>{t('confirmRolePhone')}</Text>
 
         <View style={styles.roleBox}>
           <TouchableOpacity 
             style={[styles.roleBtn, role === 'citizen' && styles.activeRole]} 
             onPress={() => setRole('citizen')}
           >
-            <Text style={[styles.roleText, role === 'citizen' && styles.activeText]}>Citizen</Text>
+            <Text style={[styles.roleText, role === 'citizen' && styles.activeText]}>{t('citizen')}</Text>
           </TouchableOpacity>
           <TouchableOpacity 
             style={[styles.roleBtn, role === 'NGO' && styles.activeRole]} 
             onPress={() => setRole('NGO')}
           >
-            <Text style={[styles.roleText, role === 'NGO' && styles.activeText]}>NGO</Text>
+            <Text style={[styles.roleText, role === 'NGO' && styles.activeText]}>{t('ngo')}</Text>
           </TouchableOpacity>
         </View>
 
-        <TextInput style={[styles.input, { color: '#9CA3AF' }]} value={displayName} editable={false} placeholder="Full Name" placeholderTextColor="#9CA3AF" />
+        <TextInput style={[styles.input, { color: '#9CA3AF' }]} value={displayName} editable={false} placeholder={t('fullName')} placeholderTextColor="#9CA3AF" />
         <TextInput style={[styles.input, { color: '#9CA3AF' }]} value={user?.primaryEmailAddress?.emailAddress || ''} editable={false} />
 
         <TextInput 
           style={styles.input} 
-          placeholder="Phone Number" 
+          placeholder={t('phoneNumber')} 
           keyboardType="phone-pad" 
           maxLength={10} 
           value={phone}
@@ -284,7 +286,7 @@ export default function DetailsScreen() {
           <>
             <TextInput 
               style={styles.input} 
-              placeholder="Shelter/Office Address" 
+              placeholder={t('shelterAddress')} 
               multiline 
               onChangeText={setAddress}
               onFocus={scrollToBottom}
@@ -292,13 +294,13 @@ export default function DetailsScreen() {
             />
             <View style={styles.locationBox}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.locationTitle}>GPS Location</Text>
+                <Text style={styles.locationTitle}>{t('gpsLocation')}</Text>
                 <Text style={{ color: '#6B7280', fontSize: 13 }}>
-                  {ngoCoords ? `${ngoCoords.latitude.toFixed(4)}, ${ngoCoords.longitude.toFixed(4)}` : 'Required for NGOs'}
+                  {ngoCoords ? `${ngoCoords.latitude.toFixed(4)}, ${ngoCoords.longitude.toFixed(4)}` : t('requiredForNgos')}
                 </Text>
               </View>
               <TouchableOpacity style={styles.locationBtn} onPress={requestNgoLocation}>
-                {gettingNgoLocation ? <ActivityIndicator color="#000" size="small" /> : <Text style={styles.locationBtnText}>Share</Text>}
+                {gettingNgoLocation ? <ActivityIndicator color="#000" size="small" /> : <Text style={styles.locationBtnText}>{t('share')}</Text>}
               </TouchableOpacity>
             </View>
           </>
@@ -309,7 +311,7 @@ export default function DetailsScreen() {
           onPress={handleSubmit}
           disabled={loading}
         >
-          {loading ? <ActivityIndicator color="#000" /> : <Text style={styles.submitBtnText}>Confirm & Finish</Text>}
+          {loading ? <ActivityIndicator color="#000" /> : <Text style={styles.submitBtnText}>{t('confirmFinish')}</Text>}
         </TouchableOpacity>
       </ScrollView>
       </KeyboardAvoidingView>
