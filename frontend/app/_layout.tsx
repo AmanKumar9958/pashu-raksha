@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ClerkProvider, useAuth } from '@clerk/clerk-expo';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import axios from 'axios';
 import { useBackendUserProfile } from '../lib/useBackendUserProfile';
@@ -53,9 +53,17 @@ function InitialLayout() {
     }
   }, []);
 
+  const inTabsGroup = segments[0] === '(citizen)' || segments[0] === '(ngo)';
+  const inDetailsPage = segments[0] === 'details';
+  const inReportPage = segments[0] === 'report';
+  const onLoginScreen = !inTabsGroup && !inDetailsPage && !inReportPage;
+
   // Determine if we should wait for backend profile
   // Only wait if signed in AND profile is still loading
   const waitingForProfile = isSignedIn && loading;
+
+  // Hide the login screen flash while resolving an existing session's destination
+  const showRedirectOverlay = Boolean(isSignedIn && onLoginScreen);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -63,31 +71,27 @@ function InitialLayout() {
     // Don't navigate while profile is still loading — wait for it
     if (waitingForProfile) return;
 
-    const inTabsGroup = segments[0] === '(citizen)' || segments[0] === '(ngo)';
-    const inDetailsPage = segments[0] === 'details';
-    const inReportPage = segments[0] === 'report';
-
     if (!isSignedIn && (inTabsGroup || inDetailsPage)) {
-      setTimeout(() => router.replace('/'), 0);
+      router.replace('/');
     } 
     else if (isSignedIn) {
       const hasPhone = Boolean(profile?.phone);
       // 🚨 AGAR PROFILE MISSING HAI (phone null hai), TOH DETAILS PAR BHEJO
       if (!hasPhone) {
         if (!inDetailsPage && !inReportPage) {
-          setTimeout(() => router.replace('/details'), 0);
+          router.replace('/details');
         }
       } 
       // Agar profile complete hai, toh role ke hisab se bhejo
       else if (!inReportPage) {
         if (role === 'NGO' && segments[0] !== '(ngo)') {
-          setTimeout(() => router.replace('/(ngo)/home'), 0);
+          router.replace('/(ngo)/home');
         } else if (role === 'citizen' && segments[0] !== '(citizen)') {
-          setTimeout(() => router.replace('/(citizen)/home'), 0);
+          router.replace('/(citizen)/home');
         }
       }
     }
-  }, [isSignedIn, isLoaded, profile?.phone, role, waitingForProfile, segments, isNavigationReady]);
+  }, [isSignedIn, isLoaded, profile?.phone, role, waitingForProfile, segments, isNavigationReady, inTabsGroup, inDetailsPage, inReportPage, router]);
 
   // Only block on Clerk auth loading — NOT on backend profile
   if (!isLoaded) {
@@ -116,10 +120,25 @@ function InitialLayout() {
         <Stack.Screen name="details" options={{ headerShown: false }} />
         <Stack.Screen name="report/index" options={{ headerShown: false, animation: 'slide_from_right' }} />
       </Stack>
+      {showRedirectOverlay && (
+        <View style={styles.redirectOverlay}>
+          <ActivityIndicator size="large" color="#00F0D1" />
+        </View>
+      )}
       <StatusBar style="dark" backgroundColor="#FFFFFF" />
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  redirectOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    zIndex: 10,
+  },
+});
 
 export default function RootLayout() {
   return (

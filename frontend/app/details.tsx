@@ -1,5 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, Image } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  ActivityIndicator,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import axios from 'axios';
 import * as Location from 'expo-location';
@@ -21,6 +32,11 @@ export default function DetailsScreen() {
   const [checkingProfile, setCheckingProfile] = useState(true);
   const [ngoCoords, setNgoCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [gettingNgoLocation, setGettingNgoLocation] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+
+  const scrollToBottom = useCallback(() => {
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150);
+  }, []);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [modalTitle, setModalTitle] = useState('');
@@ -219,7 +235,18 @@ export default function DetailsScreen() {
         }}
       />
 
-      <ScrollView contentContainerStyle={styles.container}>
+      <KeyboardAvoidingView
+        style={{ flex: 1, backgroundColor: '#fff' }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 24}
+      >
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        automaticallyAdjustKeyboardInsets
+      >
         <Image source={require('../assets/images/logo.png')} style={styles.heroImage} />
         <Text style={styles.header}>Final Steps 🐾</Text>
         <Text style={styles.subHeader}>Confirm your role and phone to continue.</Text>
@@ -249,6 +276,7 @@ export default function DetailsScreen() {
           maxLength={10} 
           value={phone}
           onChangeText={setPhone} 
+          onFocus={scrollToBottom}
           placeholderTextColor="#9CA3AF"
         />
 
@@ -259,6 +287,7 @@ export default function DetailsScreen() {
               placeholder="Shelter/Office Address" 
               multiline 
               onChangeText={setAddress}
+              onFocus={scrollToBottom}
               placeholderTextColor="#9CA3AF"
             />
             <View style={styles.locationBox}>
@@ -283,12 +312,13 @@ export default function DetailsScreen() {
           {loading ? <ActivityIndicator color="#000" /> : <Text style={styles.submitBtnText}>Confirm & Finish</Text>}
         </TouchableOpacity>
       </ScrollView>
+      </KeyboardAvoidingView>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 25, flexGrow: 1, backgroundColor: '#fff', justifyContent: 'center' },
+  container: { padding: 25, paddingBottom: 40, flexGrow: 1, backgroundColor: '#fff', justifyContent: 'center' },
   heroImage: { width: 150, height: 130, alignSelf: 'center', marginBottom: 16, resizeMode: 'contain' },
   header: { fontSize: 26, fontWeight: 'bold', color: '#1A1C1E' },
   subHeader: { color: '#666', marginBottom: 30, marginTop: 5 },

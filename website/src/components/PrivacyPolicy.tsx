@@ -285,7 +285,7 @@ export function PrivacyPolicy({ onBack }: PrivacyPolicyProps) {
                 out:
               </p>
               <div className="rounded-2xl border border-line bg-canvas p-5 text-sm">
-                <p className="font-semibold text-ink">Developer: Solo Stack Dev</p>
+                <p className="font-semibold text-ink">Developer: Codewave Studio App</p>
                 <a
                   href="mailto:tech.aman2799@gmail.com"
                   className="mt-2 inline-flex items-center gap-2 font-medium text-brand-dark hover:text-brand"

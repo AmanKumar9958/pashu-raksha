@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, ActivityIndicator, Modal, TextInput, Pressable, Alert } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, ActivityIndicator, Modal, TextInput, Pressable, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useAuth, useUser } from '@clerk/clerk-expo';
@@ -243,11 +243,28 @@ export default function NGOProfileScreen() {
         visible={editModalVisible}
         onRequestClose={() => setEditModalVisible(false)}
       >
-        <Pressable style={styles.modalOverlay} onPress={() => setEditModalVisible(false)}>
-          <Pressable style={styles.modalBody} onPress={(e) => e.stopPropagation()}>
-            <View style={styles.modalHandle} />
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 50 }}>
-              <Text style={styles.modalTitle}>Edit Facility Details</Text>
+        <KeyboardAvoidingView
+          style={styles.modalOverlay}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <View style={styles.editModalBody}>
+            <View style={styles.editModalHeader}>
+              <Text style={styles.editModalTitle}>Edit Facility Details</Text>
+              <TouchableOpacity
+                onPress={() => setEditModalVisible(false)}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              >
+                <Ionicons name="close" size={24} color="#6B7280" />
+              </TouchableOpacity>
+            </View>
+            <ScrollView
+              style={{ flex: 1 }}
+              showsVerticalScrollIndicator={true}
+              nestedScrollEnabled={true}
+              keyboardShouldPersistTaps="handled"
+              automaticallyAdjustKeyboardInsets={true}
+              contentContainerStyle={{ paddingBottom: 100 }}
+            >
 
               {/* Suitable For — Multi-select chips */}
               <Text style={styles.fieldLabel}>Suitable For</Text>
@@ -298,8 +315,8 @@ export default function NGOProfileScreen() {
                 <Text style={styles.cancelBtnText}>Cancel</Text>
               </TouchableOpacity>
             </ScrollView>
-          </Pressable>
-        </Pressable>
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* See Details Modal — Profile Info + Facility Details */}
@@ -309,11 +326,38 @@ export default function NGOProfileScreen() {
         visible={detailsModalVisible}
         onRequestClose={() => setDetailsModalVisible(false)}
       >
-        <Pressable style={styles.modalOverlay} onPress={() => setDetailsModalVisible(false)}>
-          <Pressable style={styles.detailsModalBody} onPress={(e) => e.stopPropagation()}>
+        <View style={styles.modalOverlay}>
+          <Pressable style={{ flex: 1 }} onPress={() => setDetailsModalVisible(false)} />
+          <View style={styles.detailsModalBody}>
             <View style={styles.modalHandle} />
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+            <View style={styles.detailsModalHeader}>
               <Text style={styles.detailsModalTitle}>NGO Details</Text>
+              <View style={styles.detailsHeaderActions}>
+                <TouchableOpacity
+                  style={styles.detailsHeaderEditBtn}
+                  onPress={() => {
+                    setDetailsModalVisible(false);
+                    setTimeout(() => openEditModal(), 300);
+                  }}
+                >
+                  <Ionicons name="create-outline" size={16} color="#1A1C1E" />
+                  <Text style={styles.detailsHeaderEditText}>Edit</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.detailsHeaderCloseBtn}
+                  onPress={() => setDetailsModalVisible(false)}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Ionicons name="close" size={20} color="#6B7280" />
+                </TouchableOpacity>
+              </View>
+            </View>
+            <ScrollView
+              style={{ flex: 1 }}
+              showsVerticalScrollIndicator={true}
+              nestedScrollEnabled={true}
+              contentContainerStyle={{ paddingBottom: 40 }}
+            >
 
               {/* Profile Info Section */}
               <View style={styles.detailInfoCard}>
@@ -409,26 +453,8 @@ export default function NGOProfileScreen() {
                 </Text>
               </View>
             </ScrollView>
-
-            {/* Sticky Footer — always visible */}
-            <View style={styles.detailsFooter}>
-              <TouchableOpacity
-                style={styles.detailsEditBtn}
-                onPress={() => {
-                  setDetailsModalVisible(false);
-                  setTimeout(() => openEditModal(), 300);
-                }}
-              >
-                <Ionicons name="create-outline" size={18} color="#1A1C1E" />
-                <Text style={styles.detailsEditBtnText}>Edit Details</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setDetailsModalVisible(false)}>
-                <Text style={styles.cancelBtnText}>Close</Text>
-              </TouchableOpacity>
-            </View>
-          </Pressable>
-        </Pressable>
+          </View>
+        </View>
       </Modal>
     </ScreenTransition>
   );
@@ -477,6 +503,9 @@ const styles = StyleSheet.create({
   // Edit Modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
   modalBody: { backgroundColor: '#FFF', borderTopLeftRadius: 30, borderTopRightRadius: 30, height: '85%', padding: 25 },
+  editModalBody: { backgroundColor: '#FFF', borderTopLeftRadius: 30, borderTopRightRadius: 30, height: '88%', paddingHorizontal: 25, paddingTop: 22 },
+  editModalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  editModalTitle: { fontSize: 22, fontWeight: 'bold', color: '#1A1C1E' },
   modalHandle: { width: 40, height: 5, backgroundColor: '#E5E7EB', borderRadius: 3, alignSelf: 'center', marginBottom: 20 },
   modalTitle: { fontSize: 22, fontWeight: 'bold', color: '#1A1C1E', marginBottom: 25 },
   fieldLabel: { fontSize: 13, fontWeight: '600', color: '#6B7280', marginBottom: 8, marginTop: 18 },
@@ -494,7 +523,12 @@ const styles = StyleSheet.create({
 
   // Details View Modal
   detailsModalBody: { backgroundColor: '#FFF', borderTopLeftRadius: 30, borderTopRightRadius: 30, height: '85%', padding: 25 },
-  detailsModalTitle: { fontSize: 22, fontWeight: 'bold', color: '#1A1C1E', marginBottom: 20 },
+  detailsModalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
+  detailsModalTitle: { fontSize: 22, fontWeight: 'bold', color: '#1A1C1E' },
+  detailsHeaderActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  detailsHeaderEditBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#00F0D1', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16 },
+  detailsHeaderEditText: { fontSize: 13, fontWeight: 'bold', color: '#1A1C1E' },
+  detailsHeaderCloseBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#F3F4F6', justifyContent: 'center', alignItems: 'center' },
   detailInfoCard: { backgroundColor: '#F9FAFB', borderRadius: 20, padding: 5, marginBottom: 5 },
   detailInfoRow: { flexDirection: 'row', alignItems: 'center', padding: 15, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
   detailInfoLabel: { fontSize: 11, color: '#9CA3AF', fontWeight: '600' },

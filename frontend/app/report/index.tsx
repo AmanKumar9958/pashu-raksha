@@ -22,6 +22,18 @@ const COMMON_CONDITIONS = [
 	'Other',
 ];
 
+const CONDITION_TO_CATEGORY: Record<string, 'Injured' | 'Sick' | 'Accident' | 'Other'> = {
+	'Injured / Bleeding': 'Injured',
+	'Hit by vehicle': 'Accident',
+	'Stuck / Trapped': 'Injured',
+	'Starving / Dehydrated': 'Sick',
+	'Sick / Diseased': 'Sick',
+	'Abused / Beaten': 'Injured',
+	'Abandoned': 'Other',
+	'Pregnant & in distress': 'Sick',
+	'Other': 'Other',
+};
+
 export default function ReportFormScreen() {
 	const router = useRouter();
 	const { getToken } = useAuth();
@@ -122,12 +134,14 @@ export default function ReportFormScreen() {
 			Alert.alert('Not signed in', 'Please sign in again to submit a report.');
 			return;
 		}
+		const derivedCategory = CONDITION_TO_CATEGORY[selectedCondition] || 'Other';
+
 		const data = {
 			image: `data:${imageMimeType};base64,${imageBase64}`,
 			description: finalDescription,
 			animalType: finalAnimalType,
 			locationText,
-			category: 'Other',
+			category: derivedCategory,
 			location: [location.coords.longitude, location.coords.latitude]
 		};
 

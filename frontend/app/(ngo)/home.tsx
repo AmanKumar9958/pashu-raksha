@@ -21,6 +21,19 @@ const getDistanceFromLatLonInKm = (lat1: number, lon1: number, lat2: number, lon
   return (R * c).toFixed(1);
 };
 
+const parseCaseDetails = (raw?: string): { condition: string; notes: string } => {
+  const text = String(raw || '').trim();
+  if (!text) return { condition: '', notes: '' };
+  const sepIndex = text.indexOf('. ');
+  if (sepIndex > 0) {
+    return {
+      condition: text.slice(0, sepIndex).trim(),
+      notes: text.slice(sepIndex + 2).trim(),
+    };
+  }
+  return { condition: text, notes: '' };
+};
+
 export default function NGOHome() {
   const router = useRouter();
   const { user } = useUser();
@@ -169,13 +182,15 @@ export default function NGOHome() {
                 />
                 <View style={styles.caseContent}>
                   <View style={styles.caseHeader}>
-                    <Text style={styles.caseTitle}>{caseItem.category || 'Injured Stray'}</Text>
+                    <Text style={styles.caseTitle} numberOfLines={1}>
+                      {caseItem.animalType ? `${caseItem.animalType} · ${caseItem.category || 'Rescue'}` : (caseItem.category || 'Rescue Case')}
+                    </Text>
                     <View style={styles.distanceTag}>
                       <Text style={styles.distanceText}>{distanceLabel}</Text>
                     </View>
                   </View>
                   <Text style={styles.caseLoc} numberOfLines={1}>
-                    <Ionicons name="pin" size={12} /> {caseItem.locationText || caseItem.animalType || 'Location unknown'}
+                    <Ionicons name="pin" size={12} /> {caseItem.locationText || 'Location unknown'}
                   </Text>
                   <View style={styles.caseFooter}>
                     <Text style={styles.timeText}>Awaiting Action</Text>
@@ -199,17 +214,12 @@ export default function NGOHome() {
         visible={modalVisible}
         onRequestClose={() => setModalVisible(false)}
       >
-        <Pressable
-          style={styles.modalOverlay}
-          onPress={() => setModalVisible(false)}
-        >
-          <Pressable
-            style={styles.modalBody}
-            onPress={(e) => e.stopPropagation()}
-          >
+        <View style={styles.modalOverlay}>
+          <Pressable style={{ flex: 1 }} onPress={() => setModalVisible(false)} />
+          <View style={styles.modalBody}>
             <View style={styles.modalHandle} />
 
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView style={{ flex: 1 }} nestedScrollEnabled showsVerticalScrollIndicator={true}>
               <Image
                 source={{ uri: selectedCase?.image }}
                 style={styles.modalImage}
@@ -217,9 +227,13 @@ export default function NGOHome() {
 
               <View style={styles.modalContent}>
                 <View style={styles.modalHeader}>
-                  <View>
+                  <View style={{ flex: 1, paddingRight: 12 }}>
                     <Text style={styles.modalTitle}>{selectedCase?.animalType || 'Stray Animal'}</Text>
-                    <Text style={styles.modalSubtitle}>{selectedCase?.category} Case</Text>
+                    <View style={styles.categoryBadgeRow}>
+                      <View style={styles.categoryPill}>
+                        <Text style={styles.categoryPillText}>{selectedCase?.category || 'Other'} Case</Text>
+                      </View>
+                    </View>
                   </View>
                   <TouchableOpacity
                     style={styles.directionCircle}
@@ -238,7 +252,7 @@ export default function NGOHome() {
                 <View style={styles.detailGrid}>
                   <View style={styles.detailItem}>
                     <Ionicons name="calendar-outline" size={18} color="#00F0D1" />
-                    <View style={{ marginLeft: 10 }}>
+                    <View style={{ marginLeft: 10, flex: 1 }}>
                       <Text style={styles.detailLabel}>Posted On</Text>
                       <Text style={styles.detailValue}>
                         {selectedCase?.createdAt ? new Date(selectedCase.createdAt).toLocaleDateString() : 'N/A'}
@@ -248,9 +262,9 @@ export default function NGOHome() {
 
                   <View style={styles.detailItem}>
                     <Ionicons name="person-outline" size={18} color="#00F0D1" />
-                    <View style={{ marginLeft: 10 }}>
+                    <View style={{ marginLeft: 10, flex: 1 }}>
                       <Text style={styles.detailLabel}>Reported By</Text>
-                      <Text style={styles.detailValue}>
+                      <Text style={styles.detailValue} numberOfLines={2}>
                         {selectedCase?.reporterID?.name || (typeof selectedCase?.reporterID === 'string' ? 'Loading Name...' : 'Anonymous')}
                       </Text>
                     </View>
@@ -263,14 +277,30 @@ export default function NGOHome() {
                   <Ionicons name="location-outline" size={18} color="#00F0D1" />
                   <View style={{ marginLeft: 10, flex: 1 }}>
                     <Text style={styles.detailLabel}>Location</Text>
-                    <Text style={styles.detailValue}>{selectedCase?.locationText || 'Gauhati, Assam'}</Text>
+                    <Text style={styles.detailValue}>{selectedCase?.locationText || 'Location not specified'}</Text>
                   </View>
                 </View>
 
-                <Text style={styles.descriptionTitle}>Description</Text>
-                <Text style={styles.modalDescription}>{selectedCase?.description}</Text>
+                {(() => {
+                  const parsed = parseCaseDetails(selectedCase?.description);
+                  return (
+                    <>
+                      <Text style={styles.descriptionTitle}>Condition</Text>
+                      <View style={styles.conditionBox}>
+                        <Text style={styles.conditionText}>{parsed.condition || 'Not specified'}</Text>
+                      </View>
 
-                <View style={{ height: 30 }} />
+                      {parsed.notes ? (
+                        <>
+                          <Text style={[styles.descriptionTitle, { marginTop: 14 }]}>Additional Notes</Text>
+                          <Text style={styles.modalDescription}>{parsed.notes}</Text>
+                        </>
+                      ) : null}
+                    </>
+                  );
+                })()}
+
+                <View style={{ height: 24 }} />
 
                 <TouchableOpacity
                   style={styles.modalRescueBtn}
@@ -283,8 +313,8 @@ export default function NGOHome() {
                 </TouchableOpacity>
               </View>
             </ScrollView>
-          </Pressable>
-        </Pressable>
+          </View>
+        </View>
       </Modal>
     </ScreenTransition>
   );
@@ -339,7 +369,12 @@ const styles = StyleSheet.create({
   detailGrid: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
   detailItem: { flexDirection: 'row', alignItems: 'center', flex: 1 },
   detailLabel: { fontSize: 12, color: '#9CA3AF' },
-  detailValue: { fontSize: 14, fontWeight: '600', color: '#4B5563', marginLeft: 10 },
+  detailValue: { fontSize: 14, fontWeight: '600', color: '#4B5563', marginTop: 2 },
+  categoryBadgeRow: { flexDirection: 'row', marginTop: 6 },
+  categoryPill: { backgroundColor: '#E1FBF2', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+  categoryPillText: { fontSize: 12, fontWeight: 'bold', color: '#059669' },
+  conditionBox: { backgroundColor: '#F9FAFB', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  conditionText: { fontSize: 14, fontWeight: '600', color: '#1A1C1E' },
   divider: { height: 1, backgroundColor: '#F3F4F6', marginVertical: 15 },
   descriptionTitle: { fontSize: 16, fontWeight: 'bold', color: '#1A1C1E', marginBottom: 8 },
   modalDescription: { fontSize: 15, color: '#4B5563', lineHeight: 22 },

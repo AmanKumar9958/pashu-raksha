@@ -10,6 +10,19 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
+const parseCaseDetails = (raw?: string): { condition: string; notes: string } => {
+  const text = String(raw || '').trim();
+  if (!text) return { condition: '', notes: '' };
+  const sepIndex = text.indexOf('. ');
+  if (sepIndex > 0) {
+    return {
+      condition: text.slice(0, sepIndex).trim(),
+      notes: text.slice(sepIndex + 2).trim(),
+    };
+  }
+  return { condition: text, notes: '' };
+};
+
 export default function NgoCasesScreen() {
 	const { user } = useUser();
 	const { getToken } = useAuth();
@@ -255,23 +268,22 @@ export default function NgoCasesScreen() {
 					visible={detailModalVisible}
 					onRequestClose={() => setDetailModalVisible(false)}
 				>
-					<Pressable 
-						style={styles.detailModalOverlay} 
-						onPress={() => setDetailModalVisible(false)}
-					>
-						<Pressable 
-							style={styles.detailModalBody}
-							onPress={(e) => e.stopPropagation()}
-						>
+					<View style={styles.detailModalOverlay}>
+						<Pressable style={{ flex: 1 }} onPress={() => setDetailModalVisible(false)} />
+						<View style={styles.detailModalBody}>
 							<View style={styles.modalHandle} />
 							
-							<ScrollView showsVerticalScrollIndicator={false}>
+							<ScrollView style={{ flex: 1 }} nestedScrollEnabled showsVerticalScrollIndicator={true}>
 								<Image source={{ uri: selectedCase?.image }} style={styles.detailModalImage} />
 								<View style={styles.detailModalContent}>
 									<View style={styles.detailModalHeader}>
-										<View>
-											<Text style={styles.detailModalTitle}>{selectedCase?.animalType}</Text>
-											<Text style={styles.detailModalSubtitle}>{selectedCase?.category} Case</Text>
+										<View style={{ flex: 1, paddingRight: 12 }}>
+											<Text style={styles.detailModalTitle}>{selectedCase?.animalType || 'Stray Animal'}</Text>
+											<View style={styles.categoryBadgeRow}>
+												<View style={styles.categoryPill}>
+													<Text style={styles.categoryPillText}>{selectedCase?.category || 'Other'} Case</Text>
+												</View>
+											</View>
 										</View>
 										<TouchableOpacity 
 											style={styles.directionCircle}
@@ -290,14 +302,14 @@ export default function NgoCasesScreen() {
 									<View style={styles.detailGrid}>
 										<View style={styles.detailItem}>
 											<Ionicons name="calendar-outline" size={18} color="#00F0D1" />
-											<View style={{ marginLeft: 10 }}>
+											<View style={{ marginLeft: 10, flex: 1 }}>
 												<Text style={styles.detailLabel}>Posted On</Text>
 												<Text style={styles.detailValue}>{selectedCase?.createdAt ? new Date(selectedCase.createdAt).toLocaleDateString() : 'N/A'}</Text>
 											</View>
 										</View>
 										<View style={styles.detailItem}>
 											<Ionicons name="time-outline" size={18} color="#00F0D1" />
-											<View style={{ marginLeft: 10 }}>
+											<View style={{ marginLeft: 10, flex: 1 }}>
 												<Text style={styles.detailLabel}>Accepted On</Text>
 												<Text style={styles.detailValue}>
 													{selectedCase?.acceptedAt 
@@ -310,11 +322,21 @@ export default function NgoCasesScreen() {
 
 									<View style={styles.detailItem}>
 										<Ionicons name="person-outline" size={18} color="#00F0D1" />
-										<View style={{ marginLeft: 10 }}>
+										<View style={{ marginLeft: 10, flex: 1 }}>
 											<Text style={styles.detailLabel}>Reported By</Text>
 											<Text style={styles.detailValue}>{selectedCase?.reporterID?.name || 'Anonymous'}</Text>
 										</View>
 									</View>
+
+									{selectedCase?.locationText ? (
+										<View style={[styles.detailItem, { marginTop: 12 }]}>
+											<Ionicons name="location-outline" size={18} color="#00F0D1" />
+											<View style={{ marginLeft: 10, flex: 1 }}>
+												<Text style={styles.detailLabel}>Location</Text>
+												<Text style={styles.detailValue}>{selectedCase.locationText}</Text>
+											</View>
+										</View>
+									) : null}
 
 									{selectedCase?.reporterID?.phone && (
 										<TouchableOpacity
@@ -335,16 +357,31 @@ export default function NgoCasesScreen() {
 									)}
 
 									<View style={styles.divider} />
-									<Text style={styles.descriptionTitle}>Description</Text>
-									<Text style={styles.modalDescription}>{selectedCase?.description}</Text>
+									{(() => {
+										const parsed = parseCaseDetails(selectedCase?.description);
+										return (
+											<>
+												<Text style={styles.descriptionTitle}>Condition</Text>
+												<View style={styles.conditionBox}>
+													<Text style={styles.conditionText}>{parsed.condition || 'Not specified'}</Text>
+												</View>
+												{parsed.notes ? (
+													<>
+														<Text style={[styles.descriptionTitle, { marginTop: 14 }]}>Additional Notes</Text>
+														<Text style={styles.modalDescription}>{parsed.notes}</Text>
+													</>
+												) : null}
+											</>
+										);
+									})()}
 
 									<TouchableOpacity style={styles.closeBtn} onPress={() => setDetailModalVisible(false)}>
 										<Text style={styles.closeBtnText}>Close Details</Text>
 									</TouchableOpacity>
 								</View>
 							</ScrollView>
-						</Pressable>
-					</Pressable>
+						</View>
+					</View>
 				</Modal>
 
 				{/* Transfer NGO Modal */}
@@ -432,7 +469,12 @@ const styles = StyleSheet.create({
 	detailGrid: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 15 },
 	detailItem: { flexDirection: 'row', alignItems: 'center', flex: 1 },
 	detailLabel: { fontSize: 12, color: '#9CA3AF' },
-	detailValue: { fontSize: 14, fontWeight: '600', color: '#4B5563', marginLeft: 10 },
+	detailValue: { fontSize: 14, fontWeight: '600', color: '#4B5563', marginTop: 2 },
+	categoryBadgeRow: { flexDirection: 'row', marginTop: 6 },
+	categoryPill: { backgroundColor: '#E1FBF2', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+	categoryPillText: { fontSize: 12, fontWeight: 'bold', color: '#059669' },
+	conditionBox: { backgroundColor: '#F9FAFB', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
+	conditionText: { fontSize: 14, fontWeight: '600', color: '#1A1C1E' },
 	divider: { height: 1, backgroundColor: '#F3F4F6', marginVertical: 15 },
 	descriptionTitle: { fontSize: 16, fontWeight: 'bold', color: '#1A1C1E', marginBottom: 8 },
 	modalDescription: { fontSize: 15, color: '#4B5563', lineHeight: 22 },
