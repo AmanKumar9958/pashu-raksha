@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useUser, useAuth } from '@clerk/clerk-expo'; // Logo fetch & API token
 import { useBackendUserProfile } from '../../lib/useBackendUserProfile'; // Real-time DB data ke liye
 import ScreenTransition from '../../components/ScreenTransition';
+import HoldToRescueButton from '../../components/HoldToRescueButton';
 import axios from 'axios';
 import { API_URL } from '../../constants';
 import { Alert } from 'react-native';
@@ -193,10 +194,15 @@ export default function NGOHome() {
                     <Ionicons name="pin" size={12} /> {caseItem.locationText || 'Location unknown'}
                   </Text>
                   <View style={styles.caseFooter}>
-                    <Text style={styles.timeText}>Awaiting Action</Text>
-                    <TouchableOpacity style={styles.viewBtn} onPress={() => handleRescue(caseItem._id)}>
-                      <Text style={styles.viewBtnText}>Rescue</Text>
-                    </TouchableOpacity>
+                    <Text style={styles.timeText}>Hold to rescue</Text>
+                    <HoldToRescueButton
+                      label="Rescue"
+                      holdingLabel="Hold..."
+                      duration={1500}
+                      onComplete={() => handleRescue(caseItem._id)}
+                      style={styles.viewBtn}
+                      textStyle={styles.viewBtnText}
+                    />
                   </View>
                 </View>
               </TouchableOpacity>
@@ -302,15 +308,19 @@ export default function NGOHome() {
 
                 <View style={{ height: 24 }} />
 
-                <TouchableOpacity
-                  style={styles.modalRescueBtn}
-                  onPress={() => {
-                    handleRescue(selectedCase?._id);
-                    setModalVisible(false);
+                <HoldToRescueButton
+                  label="Hold to Accept Rescue"
+                  holdingLabel="Keep holding..."
+                  duration={1500}
+                  onComplete={() => {
+                    if (selectedCase?._id) {
+                      handleRescue(selectedCase._id);
+                      setModalVisible(false);
+                    }
                   }}
-                >
-                  <Text style={styles.modalRescueText}>Accept Rescue</Text>
-                </TouchableOpacity>
+                  style={styles.modalRescueBtn}
+                  textStyle={styles.modalRescueText}
+                />
               </View>
             </ScrollView>
           </View>
