@@ -6,11 +6,13 @@ import axios from 'axios';
 import { API_URL } from '../../constants';
 import ScreenTransition from '../../components/ScreenTransition';
 import { useLanguage } from '../../lib/i18n';
+import { useTheme } from '../../lib/theme';
 
 export default function CitizenCasesScreen() {
 	const { user } = useUser();
 	const { getToken } = useAuth();
 	const { t, translateStatus } = useLanguage();
+	const { colors } = useTheme();
 	const getTokenRef = useRef(getToken);
 	getTokenRef.current = getToken;
 	const [cases, setCases] = useState<any[]>([]);
@@ -53,16 +55,16 @@ export default function CitizenCasesScreen() {
 	};
 
 	const renderItem = ({ item }: { item: any }) => (
-		<View style={styles.caseCard}>
+		<View style={[styles.caseCard, { backgroundColor: colors.surface }]}>
 			<Image source={{ uri: item.image }} style={styles.caseImage} />
 			<View style={styles.caseDetails}>
 				<View style={styles.headerRow}>
-					<Text style={styles.animalType}>{item.animalType}</Text>
+					<Text style={[styles.animalType, { color: colors.text }]}>{item.animalType}</Text>
 					<View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '15' }]}>
 						<Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>{translateStatus(item.status)}</Text>
 					</View>
 				</View>
-				<Text style={styles.description} numberOfLines={2}>{item.description}</Text>
+				<Text style={[styles.description, { color: colors.textMuted }]} numberOfLines={2}>{item.description}</Text>
 				<View style={styles.footerRow}>
 					<Ionicons name="location-outline" size={14} color="#6B7280" />
 					<Text style={styles.location} numberOfLines={1}>{item.locationText || t('locationDetails')}</Text>
@@ -86,11 +88,11 @@ export default function CitizenCasesScreen() {
 
 	return (
 		<ScreenTransition>
-			<View style={styles.container}>
-				<View style={styles.header}>
-					<Text style={styles.title}>{t('myReportedCases')}</Text>
+			<View style={[styles.container, { backgroundColor: colors.canvas }]}>
+				<View style={[styles.header, { backgroundColor: colors.surface }]}>
+					<Text style={[styles.title, { color: colors.text }]}>{t('myReportedCases')}</Text>
 					<TouchableOpacity onPress={onRefresh}>
-						<Ionicons name="refresh" size={24} color="#1A1C1E" />
+						<Ionicons name="refresh" size={24} color={colors.text} />
 					</TouchableOpacity>
 				</View>
 

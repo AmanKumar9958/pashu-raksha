@@ -7,11 +7,13 @@ import axios from 'axios';
 import { API_URL } from '../../constants';
 import ScreenTransition from '../../components/ScreenTransition';
 import { useLanguage } from '../../lib/i18n';
+import { useTheme } from '../../lib/theme';
 
 export default function NgoNotificationsScreen() {
 	const router = useRouter();
 	const { getToken } = useAuth();
 	const { t } = useLanguage();
+	const { colors } = useTheme();
 	const getTokenRef = useRef(getToken);
 	getTokenRef.current = getToken;
 	const [notifications, setNotifications] = useState<any[]>([]);
@@ -65,7 +67,7 @@ export default function NgoNotificationsScreen() {
 	};
 
 	const renderItem = ({ item }: { item: any }) => (
-		<View style={styles.notifCard}>
+		<View style={[styles.notifCard, { backgroundColor: colors.surface }]}>
 			<View style={styles.notifHeader}>
 				<View style={styles.iconBox}>
 					<Ionicons name="swap-horizontal" size={20} color="#00F0D1" />
@@ -107,12 +109,12 @@ export default function NgoNotificationsScreen() {
 
 	return (
 		<ScreenTransition>
-			<View style={styles.container}>
-				<View style={styles.header}>
+			<View style={[styles.container, { backgroundColor: colors.canvas }]}>
+				<View style={[styles.header, { backgroundColor: colors.surface }]}>
 					<TouchableOpacity onPress={() => router.back()}>
-						<Ionicons name="arrow-back" size={24} color="#1A1C1E" />
+						<Ionicons name="arrow-back" size={24} color={colors.text} />
 					</TouchableOpacity>
-					<Text style={styles.title}>{t('notifications')}</Text>
+					<Text style={[styles.title, { color: colors.text }]}>{t('notifications')}</Text>
 					<TouchableOpacity onPress={onRefresh}>
 						<Ionicons name="refresh" size={20} color="#00F0D1" />
 					</TouchableOpacity>

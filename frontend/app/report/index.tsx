@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Image, ActivityIndicator, Alert, Modal, FlatList, KeyboardAvoidingView, Platform } from 'react-native';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Image, ActivityIndicator, Alert, Modal, FlatList, KeyboardAvoidingView, Platform, BackHandler } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
@@ -8,6 +8,7 @@ import axios from 'axios';
 import { useAuth } from '@clerk/clerk-expo';
 import { API_URL } from '../../constants';
 import { useLanguage } from '../../lib/i18n';
+import { useTheme } from '../../lib/theme';
 
 const COMMON_ANIMALS = ['Dog', 'Cat', 'Cow', 'Horse', 'Buffalo', 'Goat', 'Monkey', 'Bird', 'Donkey', 'Other'];
 
@@ -39,6 +40,7 @@ export default function ReportFormScreen() {
 	const router = useRouter();
 	const { getToken } = useAuth();
 	const { t } = useLanguage();
+	const { colors } = useTheme();
 	const [loading, setLoading] = useState(false);
 	const [image, setImage] = useState<string | null>(null);
 	const [imageBase64, setImageBase64] = useState<string | null>(null);
@@ -51,6 +53,36 @@ export default function ReportFormScreen() {
 	const [customCondition, setCustomCondition] = useState('');
 	const [locationText, setLocationText] = useState('');
 	const [showConditionModal, setShowConditionModal] = useState(false);
+	const [showLeaveModal, setShowLeaveModal] = useState(false);
+	const hasSubmittedRef = useRef(false);
+
+	const confirmGoBack = useCallback(() => {
+		if (hasSubmittedRef.current) {
+			router.back();
+			return;
+		}
+		setShowLeaveModal(true);
+	}, [router]);
+
+	// Intercept Android hardware back button
+	useEffect(() => {
+		const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+			if (showConditionModal) {
+				setShowConditionModal(false);
+				return true;
+			}
+			if (showLeaveModal) {
+				setShowLeaveModal(false);
+				return true;
+			}
+			if (hasSubmittedRef.current) {
+				return false;
+			}
+			setShowLeaveModal(true);
+			return true;
+		});
+		return () => sub.remove();
+	}, [showConditionModal, showLeaveModal]);
 
 	// Derive final values
 	const finalAnimalType = animalType === 'Other' ? customAnimal : animalType;
@@ -151,6 +183,7 @@ export default function ReportFormScreen() {
 			headers: { Authorization: `Bearer ${token}` }
 		});
 			
+			hasSubmittedRef.current = true;
 			Alert.alert('Success', 'Report submitted! NGO notified.', [
 				{ text: 'OK', onPress: () => router.back() }
 			]);
@@ -170,12 +203,12 @@ export default function ReportFormScreen() {
 			behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
 			keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
 		>
-		<ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+		<ScrollView style={[styles.container, { backgroundColor: colors.canvas }]} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
 		<View style={styles.header}>
-			<TouchableOpacity onPress={() => router.back()}>
-				<Ionicons name="arrow-back" size={24} color="#1A1C1E" />
+			<TouchableOpacity onPress={confirmGoBack}>
+				<Ionicons name="arrow-back" size={24} color={colors.text} />
 			</TouchableOpacity>
-			<Text style={styles.title}>{t('reportIncident')}</Text>
+			<Text style={[styles.title, { color: colors.text }]}>{t('reportIncident')}</Text>
 		</View>
 
 		{/* Image Upload Area — Preview or Placeholder */}
@@ -221,6 +254,7 @@ export default function ReportFormScreen() {
 				<TextInput
 					style={[styles.input, { marginTop: 10 }]}
 					placeholder={t('typeAnimalName')}
+					placeholderTextColor="#9CA3AF"
 					value={customAnimal}
 					onChangeText={setCustomAnimal}
 				/>
@@ -240,6 +274,7 @@ export default function ReportFormScreen() {
 				<TextInput
 					style={[styles.input, { marginTop: 10 }]}
 					placeholder={t('describeCondition')}
+					placeholderTextColor="#9CA3AF"
 					value={customCondition}
 					onChangeText={setCustomCondition}
 				/>
@@ -249,6 +284,7 @@ export default function ReportFormScreen() {
 				<TextInput
 					style={[styles.input, styles.textAreaSmall, { marginTop: 10 }]}
 					placeholder={t('additionalDetailsOptional')}
+					placeholderTextColor="#9CA3AF"
 					multiline
 					numberOfLines={2}
 					value={description}
@@ -290,6 +326,7 @@ export default function ReportFormScreen() {
 			<TextInput
 			style={[styles.input, styles.textAreaSmall]}
 			placeholder={t('locationPlaceholder')}
+			placeholderTextColor="#9CA3AF"
 			multiline
 			numberOfLines={2}
 			value={locationText}
@@ -318,6 +355,43 @@ export default function ReportFormScreen() {
 			)}
 		</TouchableOpacity>
 		</ScrollView>
+
+		{/* Animal Request Leave Confirmation Modal */}
+		<Modal
+			visible={showLeaveModal}
+			transparent
+			animationType="fade"
+			onRequestClose={() => setShowLeaveModal(false)}
+		>
+			<View style={styles.leaveOverlay}>
+				<View style={styles.leaveCard}>
+					<View style={styles.leaveIconCircle}>
+						<Ionicons name="paw" size={34} color="#000" />
+					</View>
+					<Text style={styles.leaveTitle}>{t('leaveReportTitle')}</Text>
+					<Text style={styles.leaveMsg}>{t('leaveReportMsg')}</Text>
+
+					<TouchableOpacity
+						style={styles.stayBtn}
+						activeOpacity={0.85}
+						onPress={() => setShowLeaveModal(false)}
+					>
+						<Ionicons name="heart" size={16} color="#000" />
+						<Text style={styles.stayBtnText}>{t('stayAndHelp')}</Text>
+					</TouchableOpacity>
+
+					<TouchableOpacity
+						style={styles.leaveBtn}
+						onPress={() => {
+							setShowLeaveModal(false);
+							router.back();
+						}}
+					>
+						<Text style={styles.leaveBtnText}>{t('leaveAnyway')}</Text>
+					</TouchableOpacity>
+				</View>
+			</View>
+		</Modal>
 		</KeyboardAvoidingView>
 	);
 	}
@@ -361,7 +435,7 @@ export default function ReportFormScreen() {
 	modalItemTextSelected: { color: '#059669', fontWeight: '600' },
 
 	// Input
-	input: { backgroundColor: '#F9FAFB', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 15, fontSize: 16 },
+	input: { backgroundColor: '#F9FAFB', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, padding: 15, fontSize: 16, color: '#1A1C1E' },
 	textAreaSmall: { height: 70, textAlignVertical: 'top' },
 
 	// Location badge
@@ -370,5 +444,16 @@ export default function ReportFormScreen() {
 
 	// Submit
 	submitBtn: { backgroundColor: '#00F0D1', padding: 18, borderRadius: 15, alignItems: 'center', elevation: 2 },
-	submitText: { color: '#000', fontSize: 18, fontWeight: 'bold' }
+	submitText: { color: '#000', fontSize: 18, fontWeight: 'bold' },
+
+	// Leave Confirmation Modal
+	leaveOverlay: { flex: 1, backgroundColor: 'rgba(17,24,39,0.55)', justifyContent: 'center', alignItems: 'center', padding: 24 },
+	leaveCard: { width: '100%', backgroundColor: '#FFFFFF', borderRadius: 28, padding: 26, alignItems: 'center' },
+	leaveIconCircle: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#00F0D1', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+	leaveTitle: { fontSize: 20, fontWeight: '700', color: '#1A1C1E', textAlign: 'center', marginBottom: 10 },
+	leaveMsg: { fontSize: 14, color: '#6B7280', textAlign: 'center', lineHeight: 21, marginBottom: 24 },
+	stayBtn: { width: '100%', backgroundColor: '#00F0D1', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 15, borderRadius: 16, marginBottom: 10 },
+	stayBtnText: { fontSize: 15, fontWeight: '700', color: '#000' },
+	leaveBtn: { paddingVertical: 10, paddingHorizontal: 16 },
+	leaveBtnText: { fontSize: 14, fontWeight: '600', color: '#9CA3AF' },
 });

@@ -2,6 +2,7 @@ import React from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../lib/i18n';
+import { useTheme } from '../lib/theme';
 
 interface CustomModalProps {
   visible: boolean;
@@ -14,23 +15,24 @@ interface CustomModalProps {
 
 export default function CustomModal({ visible, title, message, type, onConfirm, onCancel }: CustomModalProps) {
   const { t } = useLanguage();
+  const { colors } = useTheme();
   const iconName = type === 'success' ? 'checkmark-circle' : type === 'danger' ? 'log-out' : 'alert-circle';
   const iconColor = type === 'success' ? '#10B981' : type === 'danger' ? '#EF4444' : '#F59E0B';
 
   return (
     <Modal visible={visible} transparent animationType="fade">
-      <View style={styles.overlay}>
-        <View style={styles.modalContainer}>
+      <View style={[styles.overlay, { backgroundColor: colors.overlay }]}>
+        <View style={[styles.modalContainer, { backgroundColor: colors.surface }]}>
           <View style={[styles.iconCircle, { backgroundColor: iconColor + '20' }]}>
             <Ionicons name={iconName as any} size={40} color={iconColor} />
           </View>
           
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.message}>{message}</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+          <Text style={[styles.message, { color: colors.textMuted }]}>{message}</Text>
 
           <View style={styles.btnRow}>
-            <TouchableOpacity style={styles.cancelBtn} onPress={onCancel}>
-              <Text style={styles.cancelText}>{t('cancel')}</Text>
+            <TouchableOpacity style={[styles.cancelBtn, { backgroundColor: colors.surfaceAlt }]} onPress={onCancel}>
+              <Text style={[styles.cancelText, { color: colors.textMuted }]}>{t('cancel')}</Text>
             </TouchableOpacity>
             
             <TouchableOpacity 

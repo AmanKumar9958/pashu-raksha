@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, ActivityIndicator, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth, useUser } from '@clerk/clerk-expo';
 import { useBackendUserProfile } from '../../lib/useBackendUserProfile';
@@ -7,6 +7,7 @@ import CustomModal from '@/components/CustomModal';
 import ScreenTransition from '../../components/ScreenTransition';
 import LanguageSelectorModal from '../../components/LanguageSelectorModal';
 import { useLanguage } from '../../lib/i18n';
+import { useTheme } from '../../lib/theme';
 import { useFocusEffect } from 'expo-router';
 
 export default function CitizenProfileScreen() {
@@ -14,6 +15,7 @@ export default function CitizenProfileScreen() {
   const { signOut } = useAuth();
   const { profile, loading, refetch } = useBackendUserProfile();
   const { t, language } = useLanguage();
+  const { colors, isDark, toggleTheme } = useTheme();
   const [logoutModalVisible, setLogoutModalVisible] = useState(false);
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
 
@@ -27,8 +29,8 @@ export default function CitizenProfileScreen() {
   if (loading && !profile) {
     return (
       <ScreenTransition>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' }}>
-          <ActivityIndicator size="large" color="#00F0D1" />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.canvas }}>
+          <ActivityIndicator size="large" color={colors.brand} />
         </View>
       </ScreenTransition>
     );
@@ -36,7 +38,7 @@ export default function CitizenProfileScreen() {
 
   return (
     <ScreenTransition>
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <ScrollView style={[styles.container, { backgroundColor: colors.canvas }]} showsVerticalScrollIndicator={false}>
         <CustomModal
           visible={logoutModalVisible}
           title={t('logout')}
@@ -54,7 +56,7 @@ export default function CitizenProfileScreen() {
         />
 
         {/* 1. Profile Header Section */}
-        <View style={styles.headerSection}>
+        <View style={[styles.headerSection, { backgroundColor: colors.surface }]}>
           {/* <Text style={styles.pageTitle}>Profile</Text>
           <TouchableOpacity style={styles.settingsBtn}>
             <Ionicons name="settings-outline" size={24} color="#1A1C1E" />
@@ -62,13 +64,13 @@ export default function CitizenProfileScreen() {
 
           <View style={styles.profileInfo}>
             <View style={styles.imageWrapper}>
-              <Image source={{ uri: user?.imageUrl }} style={styles.profileImage} />
+              <Image source={{ uri: user?.imageUrl }} style={[styles.profileImage, { borderColor: colors.border }]} />
               {/* <TouchableOpacity style={styles.editBadge}>
                 <Ionicons name="pencil" size={14} color="#000" />
               </TouchableOpacity> */}
             </View>
-            <Text style={styles.userName}>{profile?.name || user?.fullName}</Text>
-            <Text style={styles.userTitle}>{t('citizenVolunteer')}</Text>
+            <Text style={[styles.userName, { color: colors.text }]}>{profile?.name || user?.fullName}</Text>
+            <Text style={[styles.userTitle, { color: colors.textSubtle }]}>{t('citizenVolunteer')}</Text>
           </View>
         </View>
 
@@ -98,13 +100,13 @@ export default function CitizenProfileScreen() {
 
         {/* 3. Real-time Impact Grid */}
         <View style={styles.gridContainer}>
-          <View style={styles.gridItem}>
-            <Text style={styles.gridNumber}>{profile?.stats?.solved ?? 0}</Text>
-            <Text style={styles.gridLabel}>{t('casesSolved')}</Text>
+          <View style={[styles.gridItem, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.gridNumber, { color: colors.text }]}>{profile?.stats?.solved ?? 0}</Text>
+            <Text style={[styles.gridLabel, { color: colors.textSubtle }]}>{t('casesSolved')}</Text>
           </View>
-          <View style={styles.gridItem}>
-            <Text style={styles.gridNumber}>{profile?.stats?.filed ?? 0}</Text>
-            <Text style={styles.gridLabel}>{t('reportsFiled')}</Text>
+          <View style={[styles.gridItem, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.gridNumber, { color: colors.text }]}>{profile?.stats?.filed ?? 0}</Text>
+            <Text style={[styles.gridLabel, { color: colors.textSubtle }]}>{t('reportsFiled')}</Text>
           </View>
           {/* <View style={styles.gridItem}>
             <Text style={styles.gridNumber}>{profile?.stats?.saved ?? 0}</Text>
@@ -131,18 +133,31 @@ export default function CitizenProfileScreen() {
             <Ionicons name="chevron-forward" size={18} color="#CCC" />
           </TouchableOpacity> */}
 
-          <TouchableOpacity style={styles.actionItem} onPress={() => setLanguageModalVisible(true)}>
-            <View style={[styles.iconBox, { backgroundColor: '#E1FBF2' }]}>
+          <TouchableOpacity style={[styles.actionItem, { backgroundColor: colors.surface }]} onPress={() => setLanguageModalVisible(true)}>
+            <View style={[styles.iconBox, { backgroundColor: colors.brandSoft }]}>
               <Ionicons name="globe-outline" size={20} color="#059669" />
             </View>
-            <Text style={styles.actionLabel}>{t('language')}</Text>
-            <Text style={styles.subLabel}>{language === 'hi' ? 'हिन्दी' : 'English'}</Text>
-            <Ionicons name="chevron-forward" size={18} color="#CCC" />
+            <Text style={[styles.actionLabel, { color: colors.text }]}>{t('language')}</Text>
+            <Text style={[styles.subLabel, { color: colors.textSubtle }]}>{language === 'hi' ? 'हिन्दी' : 'English'}</Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} />
           </TouchableOpacity>
+
+          <View style={[styles.actionItem, { backgroundColor: colors.surface }]}>
+            <View style={[styles.iconBox, { backgroundColor: isDark ? '#1F2937' : '#EEF2FF' }]}>
+              <Ionicons name={isDark ? 'moon' : 'moon-outline'} size={20} color={isDark ? '#00F0D1' : '#6366F1'} />
+            </View>
+            <Text style={[styles.actionLabel, { color: colors.text }]}>{t('darkMode')}</Text>
+            <Switch
+              value={isDark}
+              onValueChange={toggleTheme}
+              trackColor={{ false: '#E5E7EB', true: '#00F0D1' }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
         </View>
 
         <TouchableOpacity
-          style={styles.logoutBtn}
+          style={[styles.logoutBtn, { backgroundColor: colors.dangerBg }]}
           onPress={() => setLogoutModalVisible(true)}
         >
           <Text style={styles.logoutText}>{t('logOut')}</Text>

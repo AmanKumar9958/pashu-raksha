@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, ActivityIndicator, Modal, TextInput, Pressable, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, ActivityIndicator, Modal, TextInput, Pressable, Alert, KeyboardAvoidingView, Platform, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useAuth, useUser } from '@clerk/clerk-expo';
@@ -8,6 +8,7 @@ import CustomModal from '@/components/CustomModal';
 import ScreenTransition from '../../components/ScreenTransition';
 import LanguageSelectorModal from '../../components/LanguageSelectorModal';
 import { useLanguage } from '../../lib/i18n';
+import { useTheme } from '../../lib/theme';
 import axios from 'axios';
 import { API_URL } from '../../constants';
 
@@ -19,6 +20,7 @@ export default function NGOProfileScreen() {
   const { signOut, getToken } = useAuth();
   const { profile, loading, refetch } = useBackendUserProfile();
   const { t, language } = useLanguage();
+  const { colors, isDark, toggleTheme } = useTheme();
   const [logoutModalVisible, setLogoutModalVisible] = useState(false);
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
@@ -107,8 +109,8 @@ export default function NGOProfileScreen() {
   if (loading && !profile) {
     return (
       <ScreenTransition>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' }}>
-          <ActivityIndicator size="large" color="#00F0D1" />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.canvas }}>
+          <ActivityIndicator size="large" color={colors.brand} />
         </View>
       </ScreenTransition>
     );
@@ -116,7 +118,7 @@ export default function NGOProfileScreen() {
 
   return (
     <ScreenTransition>
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <ScrollView style={[styles.container, { backgroundColor: colors.canvas }]} showsVerticalScrollIndicator={false}>
         <CustomModal
           visible={logoutModalVisible}
           title={t('logout')}
@@ -134,18 +136,18 @@ export default function NGOProfileScreen() {
         />
 
         {/* 1. Clean Profile Header — Photo + Name + Badge only */}
-        <View style={styles.headerSection}>
+        <View style={[styles.headerSection, { backgroundColor: colors.surface }]}>
           <View style={styles.profileInfo}>
             <View style={styles.imageWrapper}>
-              <Image source={{ uri: user?.imageUrl }} style={styles.profileImage} />
-              <View style={styles.activePulse} />
+              <Image source={{ uri: user?.imageUrl }} style={[styles.profileImage, { borderColor: colors.border }]} />
+              <View style={[styles.activePulse, { borderColor: colors.surface }]} />
             </View>
 
             {/* Editable Name */}
             {nameEditing ? (
               <View style={styles.nameEditRow}>
                 <TextInput
-                  style={styles.nameInput}
+                  style={[styles.nameInput, { color: colors.text }]}
                   value={editName}
                   onChangeText={setEditName}
                   autoFocus
@@ -168,7 +170,7 @@ export default function NGOProfileScreen() {
                   setNameEditing(true);
                 }}
               >
-                <Text style={styles.ngoName}>{profile?.name || user?.fullName}</Text>
+                <Text style={[styles.ngoName, { color: colors.text }]}>{profile?.name || user?.fullName}</Text>
                 <Ionicons name="create-outline" size={18} color="#9CA3AF" style={{ marginLeft: 6 }} />
               </TouchableOpacity>
             )}
@@ -184,69 +186,82 @@ export default function NGOProfileScreen() {
 
         {/* 2. Stats Boxes */}
         <View style={styles.statsRow}>
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
             <View style={[styles.statDot, { backgroundColor: '#EF4444' }]} />
-            <Text style={styles.statValue}>{stats?.active ?? 0}</Text>
-            <Text style={styles.statLabel}>{t('activeCases')}</Text>
+            <Text style={[styles.statValue, { color: colors.text }]}>{stats?.active ?? 0}</Text>
+            <Text style={[styles.statLabel, { color: colors.textSubtle }]}>{t('activeCases')}</Text>
           </View>
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
             <View style={[styles.statDot, { backgroundColor: '#10B981' }]} />
             <Text style={[styles.statValue, { color: '#10B981' }]}>{stats?.solved ?? 0}</Text>
-            <Text style={styles.statLabel}>{t('casesSolved')}</Text>
+            <Text style={[styles.statLabel, { color: colors.textSubtle }]}>{t('casesSolved')}</Text>
           </View>
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { backgroundColor: colors.surface }]}>
             <View style={[styles.statDot, { backgroundColor: '#3B82F6' }]} />
             <Text style={[styles.statValue, { color: '#3B82F6' }]}>{stats?.transferred ?? 0}</Text>
-            <Text style={styles.statLabel}>{t('transferred')}</Text>
+            <Text style={[styles.statLabel, { color: colors.textSubtle }]}>{t('transferred')}</Text>
           </View>
         </View>
 
         {/* 3. See Details Button */}
         <TouchableOpacity
-          style={styles.seeDetailsBtn}
+          style={[styles.seeDetailsBtn, { backgroundColor: colors.surface }]}
           onPress={() => setDetailsModalVisible(true)}
         >
           <View style={styles.seeDetailsBtnInner}>
             <Ionicons name="document-text-outline" size={20} color="#00F0D1" />
-            <Text style={styles.seeDetailsBtnText}>{t('seeDetails')}</Text>
+            <Text style={[styles.seeDetailsBtnText, { color: colors.text }]}>{t('seeDetails')}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+          <Ionicons name="chevron-forward" size={20} color={colors.textSubtle} />
         </TouchableOpacity>
 
         {/* 4. NGO Dashboard Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('ngoDashboard')}</Text>
+          <Text style={[styles.sectionTitle, { color: colors.textSubtle }]}>{t('ngoDashboard')}</Text>
 
-          <TouchableOpacity style={styles.actionItem} onPress={() => router.push('/(ngo)/notifications')}>
-            <View style={[styles.iconBox, { backgroundColor: '#F3E8FF' }]}>
+          <TouchableOpacity style={[styles.actionItem, { backgroundColor: colors.surface }]} onPress={() => router.push('/(ngo)/notifications')}>
+            <View style={[styles.iconBox, { backgroundColor: isDark ? '#2B1F3A' : '#F3E8FF' }]}>
               <Ionicons name="chatbubbles-outline" size={20} color="#A855F7" />
             </View>
-            <Text style={styles.actionLabel}>{t('teamCommunication')}</Text>
-            <Ionicons name="chevron-forward" size={18} color="#CCC" />
+            <Text style={[styles.actionLabel, { color: colors.text }]}>{t('teamCommunication')}</Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.actionItem} onPress={() => setLanguageModalVisible(true)}>
-            <View style={[styles.iconBox, { backgroundColor: '#E1FBF2' }]}>
+          <TouchableOpacity style={[styles.actionItem, { backgroundColor: colors.surface }]} onPress={() => setLanguageModalVisible(true)}>
+            <View style={[styles.iconBox, { backgroundColor: colors.brandSoft }]}>
               <Ionicons name="globe-outline" size={20} color="#059669" />
             </View>
-            <Text style={styles.actionLabel}>{t('language')}</Text>
-            <Text style={{ marginRight: 8, color: '#9CA3AF', fontSize: 13 }}>
+            <Text style={[styles.actionLabel, { color: colors.text }]}>{t('language')}</Text>
+            <Text style={{ marginRight: 8, color: colors.textSubtle, fontSize: 13 }}>
               {language === 'hi' ? 'हिन्दी' : 'English'}
             </Text>
-            <Ionicons name="chevron-forward" size={18} color="#CCC" />
+            <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.actionItem}>
-            <View style={[styles.iconBox, { backgroundColor: '#FFF7ED' }]}>
+          <View style={[styles.actionItem, { backgroundColor: colors.surface }]}>
+            <View style={[styles.iconBox, { backgroundColor: isDark ? '#1F2937' : '#EEF2FF' }]}>
+              <Ionicons name={isDark ? 'moon' : 'moon-outline'} size={20} color={isDark ? '#00F0D1' : '#6366F1'} />
+            </View>
+            <Text style={[styles.actionLabel, { color: colors.text }]}>{t('darkMode')}</Text>
+            <Switch
+              value={isDark}
+              onValueChange={toggleTheme}
+              trackColor={{ false: '#E5E7EB', true: '#00F0D1' }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+
+          <TouchableOpacity style={[styles.actionItem, { backgroundColor: colors.surface }]}>
+            <View style={[styles.iconBox, { backgroundColor: isDark ? '#332417' : '#FFF7ED' }]}>
               <Ionicons name="settings-outline" size={20} color="#F97316" />
             </View>
-            <Text style={styles.actionLabel}>{t('profileSettings')}</Text>
-            <Ionicons name="chevron-forward" size={18} color="#CCC" />
+            <Text style={[styles.actionLabel, { color: colors.text }]}>{t('profileSettings')}</Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} />
           </TouchableOpacity>
         </View>
 
         <TouchableOpacity
-          style={styles.logoutBtn}
+          style={[styles.logoutBtn, { backgroundColor: colors.dangerBg }]}
           onPress={() => setLogoutModalVisible(true)}
         >
           <Text style={styles.logoutText}>{t('safeLogOut')}</Text>

@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useOAuth, useSignIn } from '@clerk/clerk-expo';
 import { useLanguage } from '../lib/i18n';
+import { useTheme } from '../lib/theme';
 
 const { height } = Dimensions.get('window');
 
@@ -29,6 +30,7 @@ const useWarmUpBrowser = () => {
 export default function LoginScreen() {
   useWarmUpBrowser();
   const { language, setLanguage, t } = useLanguage();
+  const { colors, isDark, toggleTheme } = useTheme();
 
   const [role, setRole] = useState<'Volunteer' | 'NGO'>('Volunteer');
   const [showPassword, setShowPassword] = useState(false);
@@ -142,7 +144,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.bg }]}
     >
       <ScrollView bounces={false} showsVerticalScrollIndicator={false}>
         {/* Top Image Section with Gradient Overlay */}
@@ -152,25 +154,34 @@ export default function LoginScreen() {
             style={styles.headerImage}
           />
           <LinearGradient
-            colors={['transparent', 'rgba(255,255,255,1)']}
+            colors={['transparent', colors.bg]}
             style={styles.gradient}
           />
-          <View style={styles.pawBadge}>
+          <View style={[styles.pawBadge, { backgroundColor: colors.surface }]}>
             <Ionicons name="paw" size={20} color="#00F0D1" />
           </View>
-          <TouchableOpacity
-            style={styles.langToggle}
-            onPress={() => setLanguage(language === 'en' ? 'hi' : 'en')}
-          >
-            <Ionicons name="globe-outline" size={14} color="#1A1C1E" />
-            <Text style={styles.langToggleText}>{language === 'en' ? 'हिन्दी' : 'English'}</Text>
-          </TouchableOpacity>
+          <View style={styles.topRightActions}>
+            <TouchableOpacity
+              style={[styles.iconToggle, { backgroundColor: colors.surface }]}
+              onPress={toggleTheme}
+              accessibilityLabel="Toggle dark mode"
+            >
+              <Ionicons name={isDark ? 'sunny' : 'moon'} size={15} color={colors.text} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.langToggle, { backgroundColor: colors.surface }]}
+              onPress={() => setLanguage(language === 'en' ? 'hi' : 'en')}
+            >
+              <Ionicons name="globe-outline" size={14} color={colors.text} />
+              <Text style={[styles.langToggleText, { color: colors.text }]}>{language === 'en' ? 'हिन्दी' : 'English'}</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Form Section */}
         <View style={styles.formContainer}>
-          <Text style={styles.welcomeTitle}>{t('welcomeBack')}</Text>
-          <Text style={styles.subTitle}>{t('loginSubtitle')}</Text>
+          <Text style={[styles.welcomeTitle, { color: colors.text }]}>{t('welcomeBack')}</Text>
+          <Text style={[styles.subTitle, { color: colors.textMuted }]}>{t('loginSubtitle')}</Text>
 
           {/* Role Toggle */}
           <View style={styles.toggleWrapper}>
@@ -295,8 +306,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF', padding: 10, borderRadius: 20,
     shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 10, elevation: 5
   },
-  langToggle: {
+  topRightActions: {
     position: 'absolute', top: 50, right: 20,
+    flexDirection: 'row', alignItems: 'center', gap: 8,
+  },
+  iconToggle: {
+    backgroundColor: '#FFF', width: 34, height: 34, borderRadius: 17,
+    alignItems: 'center', justifyContent: 'center',
+    shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 10, elevation: 5
+  },
+  langToggle: {
     backgroundColor: '#FFF', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20,
     flexDirection: 'row', alignItems: 'center', gap: 5,
     shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 10, elevation: 5

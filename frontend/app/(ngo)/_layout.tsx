@@ -3,10 +3,12 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '../../lib/i18n';
+import { useTheme } from '../../lib/theme';
 
 export default function NgoLayout() {
 	const insets = useSafeAreaInsets();
 	const { t } = useLanguage();
+	const { colors } = useTheme();
 
 	return (
 		<Tabs
@@ -16,11 +18,11 @@ export default function NgoLayout() {
 				// Inactive tabs ka color gray (#9CA3AF)
 				tabBarInactiveTintColor: '#9CA3AF',
 				headerShown: false,
-				sceneStyle: { backgroundColor: '#FFFFFF' },
+				sceneStyle: { backgroundColor: colors.canvas },
 				tabBarStyle: {
-					backgroundColor: '#FFFFFF',
+					backgroundColor: colors.tabBar,
 					borderTopWidth: 1,
-					borderTopColor: '#F3F4F6',
+					borderTopColor: colors.tabBorder,
 					height: 65 + insets.bottom,
 					paddingBottom: 10 + insets.bottom,
 					paddingTop: 10,

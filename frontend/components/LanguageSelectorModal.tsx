@@ -2,6 +2,7 @@ import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Language, useLanguage } from '../lib/i18n';
+import { useTheme } from '../lib/theme';
 
 interface LanguageSelectorModalProps {
   visible: boolean;
@@ -15,6 +16,7 @@ const OPTIONS: { code: Language; label: string; sub: string }[] = [
 
 export default function LanguageSelectorModal({ visible, onClose }: LanguageSelectorModalProps) {
   const { language, setLanguage, t } = useLanguage();
+  const { colors } = useTheme();
 
   const handleSelect = (code: Language) => {
     setLanguage(code);
@@ -23,12 +25,12 @@ export default function LanguageSelectorModal({ visible, onClose }: LanguageSele
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.overlay} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
+      <Pressable style={[styles.overlay, { backgroundColor: colors.overlay }]} onPress={onClose}>
+        <Pressable style={[styles.sheet, { backgroundColor: colors.surface }]} onPress={(e) => e.stopPropagation()}>
           <View style={styles.header}>
-            <Text style={styles.title}>{t('selectLanguage')}</Text>
+            <Text style={[styles.title, { color: colors.text }]}>{t('selectLanguage')}</Text>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="close" size={22} color="#6B7280" />
+              <Ionicons name="close" size={22} color={colors.textMuted} />
             </TouchableOpacity>
           </View>
 
@@ -37,16 +39,20 @@ export default function LanguageSelectorModal({ visible, onClose }: LanguageSele
             return (
               <TouchableOpacity
                 key={opt.code}
-                style={[styles.option, active && styles.optionActive]}
+                style={[
+                  styles.option,
+                  { backgroundColor: colors.inputBg, borderColor: colors.border },
+                  active && { backgroundColor: colors.brandSoft, borderColor: colors.brand },
+                ]}
                 onPress={() => handleSelect(opt.code)}
               >
                 <View>
-                  <Text style={[styles.optionLabel, active && styles.optionLabelActive]}>
+                  <Text style={[styles.optionLabel, { color: colors.text }, active && { color: '#059669' }]}>
                     {opt.label}
                   </Text>
-                  <Text style={styles.optionSub}>{opt.sub}</Text>
+                  <Text style={[styles.optionSub, { color: colors.textSubtle }]}>{opt.sub}</Text>
                 </View>
-                {active && <Ionicons name="checkmark-circle" size={22} color="#00F0D1" />}
+                {active && <Ionicons name="checkmark-circle" size={22} color={colors.brand} />}
               </TouchableOpacity>
             );
           })}

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleProp, View, ViewStyle } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
+import { useTheme } from '../lib/theme';
 
 type ScreenTransitionProps = {
   children: React.ReactNode;
@@ -9,6 +10,7 @@ type ScreenTransitionProps = {
 
 export default function ScreenTransition({ children, style }: ScreenTransitionProps) {
   const isFocused = useIsFocused();
+  const { colors } = useTheme();
   const opacity = useRef(new Animated.Value(1)).current;
   const translateX = useRef(new Animated.Value(0)).current;
 
@@ -33,7 +35,7 @@ export default function ScreenTransition({ children, style }: ScreenTransitionPr
   }, [isFocused, opacity, translateX]);
 
   return (
-    <View style={[{ flex: 1, backgroundColor: '#FFFFFF' }, style]}>
+    <View style={[{ flex: 1, backgroundColor: colors.canvas }, style]}>
       <Animated.View style={{ flex: 1, opacity, transform: [{ translateX }] }}>
         {children}
       </Animated.View>

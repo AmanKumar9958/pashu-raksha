@@ -21,6 +21,7 @@ const translations = {
     hindi: 'हिन्दी (Hindi)',
     language: 'Language',
     selectLanguage: 'Select Language',
+    darkMode: 'Dark Mode',
     logout: 'Logout',
     logoutConfirm: 'Are you sure you want to logout?',
     ngoLogoutConfirm: 'Are you sure you want to logout from Pashu Raksha?',
@@ -125,6 +126,10 @@ const translations = {
     reportSubmitted: 'Report submitted! NGO notified.',
     cameraPermissionMsg: 'Camera access is required to take a photo.',
     locationPermissionMsg: 'Allow location access to report cases nearby.',
+    leaveReportTitle: "Wait... please don't leave me",
+    leaveReportMsg: "I'm still waiting here for help. If you go back now, my rescue report won't be sent. Can you stay and finish it for me?",
+    stayAndHelp: 'Stay & Help',
+    leaveAnyway: 'Leave anyway',
 
     // NGO Home
     nearbyCases: 'Nearby Cases',
@@ -233,6 +238,7 @@ const translations = {
     hindi: 'हिन्दी (Hindi)',
     language: 'भाषा',
     selectLanguage: 'भाषा चुनें',
+    darkMode: 'डार्क मोड',
     logout: 'लॉग आउट',
     logoutConfirm: 'क्या आप वाकई लॉग आउट करना चाहते हैं?',
     ngoLogoutConfirm: 'क्या आप वाकई पशु रक्षा से लॉग आउट करना चाहते हैं?',
@@ -337,6 +343,10 @@ const translations = {
     reportSubmitted: 'रिपोर्ट सबमिट हो गई! एनजीओ को सूचित किया गया।',
     cameraPermissionMsg: 'फ़ोटो लेने के लिए कैमरा अनुमति आवश्यक है।',
     locationPermissionMsg: 'आस-पास के केस रिपोर्ट करने के लिए लोकेशन अनुमति दें।',
+    leaveReportTitle: 'रुकिए... कृपया मुझे छोड़कर मत जाइए',
+    leaveReportMsg: 'मैं अभी भी यहाँ मदद का इंतज़ार कर रहा हूँ। अगर आप अभी चले गए, तो मेरी रिपोर्ट नहीं भेजी जाएगी। क्या आप मेरे लिए रुककर इसे पूरा करेंगे?',
+    stayAndHelp: 'रुकें और मदद करें',
+    leaveAnyway: 'फिर भी जाएँ',
 
     // NGO Home
     nearbyCases: 'आस-पास के केस',

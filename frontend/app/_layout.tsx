@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import axios from 'axios';
 import { useBackendUserProfile } from '../lib/useBackendUserProfile';
 import { LanguageProvider } from '../lib/i18n';
+import { ThemeProvider, useTheme } from '../lib/theme';
 import { API_URL } from '../constants';
 
 // Ensure OAuth deep linking works on native platforms
@@ -40,6 +41,7 @@ const tokenCache = {
 function InitialLayout() {
   const { isLoaded, isSignedIn } = useAuth();
   const { profile, role, loading } = useBackendUserProfile();
+  const { colors, isDark } = useTheme();
   const segments = useSegments();
   const router = useRouter();
   const [isNavigationReady, setIsNavigationReady] = useState(false);
@@ -97,9 +99,9 @@ function InitialLayout() {
   // Only block on Clerk auth loading — NOT on backend profile
   if (!isLoaded) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' }}>
-        <ActivityIndicator size="large" color="#00F0D1" />
-        <StatusBar style="dark" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg }}>
+        <ActivityIndicator size="large" color={colors.brand} />
+        <StatusBar style={isDark ? 'light' : 'dark'} backgroundColor={colors.bg} />
       </View>
     );
   }
@@ -107,7 +109,7 @@ function InitialLayout() {
   return (
     <>
       <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#FFFFFF' } }}
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
         screenListeners={{
           state: () => {
             if (!isNavigationReady) setIsNavigationReady(true);
@@ -122,11 +124,11 @@ function InitialLayout() {
         <Stack.Screen name="report/index" options={{ headerShown: false, animation: 'slide_from_right' }} />
       </Stack>
       {showRedirectOverlay && (
-        <View style={styles.redirectOverlay}>
-          <ActivityIndicator size="large" color="#00F0D1" />
+        <View style={[styles.redirectOverlay, { backgroundColor: colors.bg }]}>
+          <ActivityIndicator size="large" color={colors.brand} />
         </View>
       )}
-      <StatusBar style="dark" backgroundColor="#FFFFFF" />
+      <StatusBar style={isDark ? 'light' : 'dark'} backgroundColor={colors.bg} />
     </>
   );
 }
@@ -143,13 +145,15 @@ const styles = StyleSheet.create({
 
 export default function RootLayout() {
   return (
-    <LanguageProvider>
-      <ClerkProvider 
-        publishableKey={CLERK_PUBLISHABLE_KEY} 
-        tokenCache={tokenCache}
-      >
-        <InitialLayout />
-      </ClerkProvider>
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <ClerkProvider 
+          publishableKey={CLERK_PUBLISHABLE_KEY} 
+          tokenCache={tokenCache}
+        >
+          <InitialLayout />
+        </ClerkProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }

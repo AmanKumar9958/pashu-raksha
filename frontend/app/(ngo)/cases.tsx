@@ -6,6 +6,7 @@ import axios from 'axios';
 import { API_URL } from '../../constants';
 import ScreenTransition from '../../components/ScreenTransition';
 import { useLanguage } from '../../lib/i18n';
+import { useTheme } from '../../lib/theme';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -28,6 +29,7 @@ export default function NgoCasesScreen() {
 	const { user } = useUser();
 	const { getToken } = useAuth();
 	const { t, translateStatus } = useLanguage();
+	const { colors } = useTheme();
 	const getTokenRef = useRef(getToken);
 	getTokenRef.current = getToken;
 	const [ongoingCases, setOngoingCases] = useState<any[]>([]);
@@ -126,7 +128,7 @@ export default function NgoCasesScreen() {
 
 	const renderOngoingItem = ({ item }: { item: any }) => (
 		<TouchableOpacity 
-			style={styles.caseCard}
+			style={[styles.caseCard, { backgroundColor: colors.surface }]}
 			onPress={() => {
 				setSelectedCase(item);
 				setDetailModalVisible(true);
@@ -135,7 +137,7 @@ export default function NgoCasesScreen() {
 			<Image source={{ uri: item.image }} style={styles.caseImage} />
 			<View style={styles.caseDetails}>
 				<View style={styles.headerRow}>
-					<Text style={styles.animalType}>{item.animalType}</Text>
+					<Text style={[styles.animalType, { color: colors.text }]}>{item.animalType}</Text>
 					<View style={[styles.statusBadge, item.status === 'PENDING' ? styles.pendingBadge : styles.progressBadge]}>
 						<Text style={styles.statusText}>{translateStatus(item.status)}</Text>
 					</View>
@@ -206,31 +208,31 @@ export default function NgoCasesScreen() {
 
 	return (
 		<ScreenTransition>
-			<View style={styles.container}>
-				<View style={styles.header}>
-					<Text style={styles.title}>{t('ngoCaseCenter')}</Text>
+			<View style={[styles.container, { backgroundColor: colors.canvas }]}>
+				<View style={[styles.header, { backgroundColor: colors.surface }]}>
+					<Text style={[styles.title, { color: colors.text }]}>{t('ngoCaseCenter')}</Text>
 					<TouchableOpacity onPress={onRefresh}>
-						<Ionicons name="refresh" size={24} color="#1A1C1E" />
+						<Ionicons name="refresh" size={24} color={colors.text} />
 					</TouchableOpacity>
 				</View>
 
 				{/* Tab Bar */}
-				<View style={styles.tabBar}>
+				<View style={[styles.tabBar, { backgroundColor: colors.surfaceAlt }]}>
 					<TouchableOpacity
-						style={[styles.tab, activeTab === 'active' && styles.tabActive]}
+						style={[styles.tab, activeTab === 'active' && { backgroundColor: colors.surface }]}
 						onPress={() => switchTab('active')}
 					>
-						<Ionicons name="pulse-outline" size={16} color={activeTab === 'active' ? '#1A1C1E' : '#9CA3AF'} />
-						<Text style={[styles.tabText, activeTab === 'active' && styles.tabTextActive]}>
+						<Ionicons name="pulse-outline" size={16} color={activeTab === 'active' ? colors.text : colors.textSubtle} />
+						<Text style={[styles.tabText, activeTab === 'active' && { color: colors.text }]}>
 							{t('active')} ({ongoingCases.length})
 						</Text>
 					</TouchableOpacity>
 					<TouchableOpacity
-						style={[styles.tab, activeTab === 'completed' && styles.tabActive]}
+						style={[styles.tab, activeTab === 'completed' && { backgroundColor: colors.surface }]}
 						onPress={() => switchTab('completed')}
 					>
-						<Ionicons name="checkmark-done-outline" size={16} color={activeTab === 'completed' ? '#1A1C1E' : '#9CA3AF'} />
-						<Text style={[styles.tabText, activeTab === 'completed' && styles.tabTextActive]}>
+						<Ionicons name="checkmark-done-outline" size={16} color={activeTab === 'completed' ? colors.text : colors.textSubtle} />
+						<Text style={[styles.tabText, activeTab === 'completed' && { color: colors.text }]}>
 							{t('completed')} ({completedCases.length})
 						</Text>
 					</TouchableOpacity>
