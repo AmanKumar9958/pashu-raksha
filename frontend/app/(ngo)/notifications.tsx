@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { StyleSheet, Text, View, FlatList, ActivityIndicator, RefreshControl, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useUser, useAuth } from '@clerk/clerk-expo';
@@ -10,13 +10,15 @@ import ScreenTransition from '../../components/ScreenTransition';
 export default function NgoNotificationsScreen() {
 	const router = useRouter();
 	const { getToken } = useAuth();
+	const getTokenRef = useRef(getToken);
+	getTokenRef.current = getToken;
 	const [notifications, setNotifications] = useState<any[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [refreshing, setRefreshing] = useState(false);
 
 	const fetchNotifications = useCallback(async () => {
 		try {
-			const token = await getToken();
+			const token = await getTokenRef.current();
 			const res = await axios.get(`${API_URL}/notifications`, {
 				headers: { Authorization: `Bearer ${token}` }
 			});
@@ -27,7 +29,7 @@ export default function NgoNotificationsScreen() {
 			setLoading(false);
 			setRefreshing(false);
 		}
-	}, [getToken]);
+	}, []);
 
 	useEffect(() => {
 		fetchNotifications();

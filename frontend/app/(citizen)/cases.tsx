@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, RefreshControl, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useUser, useAuth } from '@clerk/clerk-expo';
@@ -9,6 +9,8 @@ import ScreenTransition from '../../components/ScreenTransition';
 export default function CitizenCasesScreen() {
 	const { user } = useUser();
 	const { getToken } = useAuth();
+	const getTokenRef = useRef(getToken);
+	getTokenRef.current = getToken;
 	const [cases, setCases] = useState<any[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [refreshing, setRefreshing] = useState(false);
@@ -16,7 +18,7 @@ export default function CitizenCasesScreen() {
 	const fetchMyCases = useCallback(async () => {
 		if (!user?.id) return;
 		try {
-			const token = await getToken();
+			const token = await getTokenRef.current();
 			const res = await axios.get(`${API_URL}/cases/user/${user.id}`, {
 				headers: { Authorization: `Bearer ${token}` }
 			});
@@ -27,7 +29,7 @@ export default function CitizenCasesScreen() {
 			setLoading(false);
 			setRefreshing(false);
 		}
-	}, [user?.id, getToken]);
+	}, [user?.id]);
 
 	useEffect(() => {
 		fetchMyCases();
