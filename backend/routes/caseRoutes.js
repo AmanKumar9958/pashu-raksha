@@ -2,7 +2,7 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 const router = express.Router();
 
-import { createCase, getAllCases, getNearByCases, acceptCase, resolveCase, getUserCases, getSuccessStories, getNgoCases, updateCaseStatus } from '../controllers/caseController.js';
+import { createCase, getAllCases, getNearByCases, acceptCase, resolveCase, getUserCases, getSuccessStories, getPublicStats, getNgoCases, updateCaseStatus } from '../controllers/caseController.js';
 import { protect, requireRole } from '../middleware/authMiddleware.js';
 
 const createCaseLimiter = rateLimit({
@@ -18,6 +18,9 @@ router.get('/nearby', protect, requireRole('NGO'), getNearByCases);
 
 // Public success stories + monthly saved count (sanitized — no reporter PII)
 router.get('/success', getSuccessStories);
+
+// Public aggregate rescue stats (no PII)
+router.get('/stats', getPublicStats);
 
 // Fetch cases reported by the logged-in user
 router.get('/user/:clerkId', protect, getUserCases);

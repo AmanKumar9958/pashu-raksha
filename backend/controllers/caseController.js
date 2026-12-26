@@ -391,6 +391,39 @@ export const updateCaseStatus = async (req, res) => {
     }
 };
 
+// Public aggregate stats (NO PII)
+export const getPublicStats = async (req, res) => {
+    try {
+        const now = new Date();
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+        const [totalRescued, savedThisMonth, activeCases, totalReports, partnerNgos] = await Promise.all([
+            Case.countDocuments({ status: 'RESOLVED' }),
+            Case.countDocuments({ status: 'RESOLVED', updatedAt: { $gte: startOfMonth, $lte: now } }),
+            Case.countDocuments({ status: 'IN PROGRESS' }),
+            Case.countDocuments(),
+            User.countDocuments({ role: 'NGO' }),
+        ]);
+
+        return res.status(200).json({
+            success: true,
+            data: {
+                totalRescued,
+                savedThisMonth,
+                activeCases,
+                totalReports,
+                partnerNgos,
+            }
+        });
+    } catch (error) {
+        console.error(`Error fetching public stats: ${error.message}`);
+        return res.status(500).json({
+            success: false,
+            message: 'Server Error'
+        });
+    }
+};
+
 // Public success stories based on resolved cases (NO reporter PII)
 export const getSuccessStories = async (req, res) => {
     try {

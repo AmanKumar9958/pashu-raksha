@@ -14,6 +14,7 @@ import caseRoutes from './routes/caseRoutes.js';
 import ngoRoutes from './routes/ngoRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import reviewRoutes from './routes/reviewRoutes.js';
 
 // Fail fast if required environment variables are missing
 const requiredEnvVars = [
@@ -79,6 +80,7 @@ app.use('/api/cases', caseRoutes);  // case reporting routes
 app.use('/api/ngos', ngoRoutes);    // get nearby NGOs
 app.use('/api/users', userRoutes);  // user registration routes
 app.use('/api/notifications', notificationRoutes); // Transfer tracking
+app.use('/api/reviews', reviewRoutes); // Public user reviews
 
 // 404 handler
 app.use((req, res) => {

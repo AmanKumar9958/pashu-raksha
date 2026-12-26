@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/components/reviewmodal.tsx","./src/components/starrating.tsx","./src/components/storymodal.tsx"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/components/privacypolicy.tsx","./src/components/reviewmodal.tsx","./src/components/starrating.tsx","./src/components/storymodal.tsx"],"version":"5.9.3"}

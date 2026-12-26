@@ -11,6 +11,7 @@ import {
   Star,
 } from 'lucide-react';
 import { fetchPublicStats, fetchReviews, fetchSuccessStories } from './api';
+import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { ReviewModal } from './components/ReviewModal';
 import { StarRating } from './components/StarRating';
 import { StoryModal } from './components/StoryModal';
@@ -30,6 +31,22 @@ const SOURCE_LABELS: Record<ReviewItem['source'], string> = {
 };
 
 export default function App() {
+  const [pathname, setPathname] = useState(() => window.location.pathname);
+
+  useEffect(() => {
+    const handlePopState = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigate = useCallback((to: string) => {
+    if (window.location.pathname !== to) {
+      window.history.pushState({}, '', to);
+    }
+    setPathname(to);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const [stories, setStories] = useState<RescueStory[]>([]);
   const [savedThisMonth, setSavedThisMonth] = useState(0);
   const [stats, setStats] = useState<PublicStats | null>(null);
@@ -103,6 +120,10 @@ export default function App() {
     if (animalFilter === 'All') return stories;
     return stories.filter((s) => (s.animalType || '').toLowerCase() === animalFilter.toLowerCase());
   }, [stories, animalFilter]);
+
+  if (pathname === '/privacy' || pathname === '/privacy/') {
+    return <PrivacyPolicy onBack={() => navigate('/')} />;
+  }
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
@@ -501,6 +522,16 @@ export default function App() {
             </a>
             <a href="#reviews" className="transition hover:text-ink">
               Reviews
+            </a>
+            <a
+              href="/privacy"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/privacy');
+              }}
+              className="transition hover:text-ink"
+            >
+              Privacy Policy
             </a>
           </div>
         </div>
