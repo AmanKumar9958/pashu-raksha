@@ -33,12 +33,16 @@ export default function NGOHome() {
 
   const fetchUrgentCases = async () => {
     try {
+      const token = await getToken();
+      if (!token) return;
       const coords = profile?.location?.coordinates;
       let url = `${API_URL}/cases/nearby`;
       if (coords && coords.length === 2) {
         url += `?lng=${coords[0]}&lat=${coords[1]}&distance=50`;
       }
-      const res = await axios.get(url);
+      const res = await axios.get(url, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const pendingCases = (res.data.data || []).filter((c: any) => c.status === 'PENDING');
       setUrgentCases(pendingCases);
     } catch (err) {
@@ -220,9 +224,9 @@ export default function NGOHome() {
                   <TouchableOpacity
                     style={styles.directionCircle}
                     onPress={() => {
-                      const lat = selectedCase?.location?.coordinates[1];
-                      const lng = selectedCase?.location?.coordinates[0];
-                      if (lat && lng) {
+                      const lat = selectedCase?.location?.coordinates?.[1];
+                      const lng = selectedCase?.location?.coordinates?.[0];
+                      if (typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng)) {
                         Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`);
                       }
                     }}

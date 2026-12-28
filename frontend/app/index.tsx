@@ -10,8 +10,6 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useOAuth, useSignIn } from '@clerk/clerk-expo';
-import axios from 'axios';
-import { API_URL } from '../constants';
 
 const { height } = Dimensions.get('window');
 
@@ -26,10 +24,6 @@ const useWarmUpBrowser = () => {
     };
   }, []);
 };
-
-const CLERK_SECRET_KEY =
-  process.env.EXPO_PUBLIC_CLERK_SECRET_KEY ||
-  'sk_test_4xmZiamtrjSx6gjiQKTlgKlhAyaAqOa0gC4Ikxqh20';
 
 export default function LoginScreen() {
   useWarmUpBrowser();
@@ -89,61 +83,7 @@ export default function LoginScreen() {
       await SecureStore.setItemAsync('user_selected_role', role);
       const trimmedEmail = email.trim().toLowerCase();
 
-      // Reviewer account handling to bypass 2FA / OTP challenges
-      if (trimmedEmail === 'reviewer@pashuraksha.com' && password === 'AppTest2026') {
-        const tokenResponse = await fetch('https://api.clerk.com/v1/sign_in_tokens', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${CLERK_SECRET_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ user_id: 'user_3G59MhMkFRFWnIgHsS00l2Q3T4i' }),
-        });
-
-        const tokenData = await tokenResponse.json();
-
-        if (!tokenData?.token) {
-          console.error("Sign-in token error:", tokenData);
-          Alert.alert("Sign In Failed", "Could not generate sign-in token. Please try again.");
-          return;
-        }
-
-        const result = await signIn.create({
-          strategy: 'ticket',
-          ticket: tokenData.token,
-        });
-
-        if (result.status === 'complete' && result.createdSessionId) {
-          // Pre-sync reviewer profile for selected role so routing goes directly to corresponding dashboard
-          try {
-            const reviewerPayload = {
-              clerkId: 'user_3G59MhMkFRFWnIgHsS00l2Q3T4i',
-              name: role === 'NGO' ? 'App Reviewer (NGO)' : 'App Reviewer',
-              email: 'reviewer@pashuraksha.com',
-              phone: '9999999999',
-              role: role === 'NGO' ? 'NGO' : 'citizen',
-              ...(role === 'NGO' && {
-                location: {
-                  type: 'Point',
-                  coordinates: [77.2090, 28.6139]
-                },
-                ngoDetails: { address: 'Animal Rescue Center, New Delhi', isVerified: true }
-              })
-            };
-
-            await axios.post(`${API_URL}/users/sync`, reviewerPayload, { timeout: 15000 }).catch(() => {});
-          } catch (syncErr) {
-            // Non-blocking sync attempt
-          }
-
-          await setActive({ session: result.createdSessionId });
-        } else {
-          Alert.alert("Sign In Failed", `Status: ${result.status}`);
-        }
-        return;
-      }
-
-      // Standard password flow for regular users
+      // Standard password flow for all users (including test/reviewer accounts configured in Clerk)
       const signInAttempt = await signIn.create({
         identifier: trimmedEmail,
         password,

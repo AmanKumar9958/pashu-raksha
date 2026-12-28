@@ -13,9 +13,11 @@ import { API_URL } from '../constants';
 // Ensure OAuth deep linking works on native platforms
 WebBrowser.maybeCompleteAuthSession();
 
-const CLERK_PUBLISHABLE_KEY =
-  process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ||
-  'pk_test_Y2l2aWwtaWd1YW5hLTYyLmNsZXJrLmFjY291bnRzLmRldiQ';
+const CLERK_PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
+
+if (!CLERK_PUBLISHABLE_KEY) {
+  throw new Error('Missing EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY environment variable.');
+}
 
 const tokenCache = {
   async getToken(key: string) {

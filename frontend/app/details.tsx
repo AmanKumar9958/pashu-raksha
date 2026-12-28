@@ -21,10 +21,6 @@ export default function DetailsScreen() {
   const [checkingProfile, setCheckingProfile] = useState(true);
   const [ngoCoords, setNgoCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [gettingNgoLocation, setGettingNgoLocation] = useState(false);
-  const autoSubmittedRef = useRef(false);
-
-  // Detect reviewer account
-  const isReviewer = user?.primaryEmailAddress?.emailAddress?.toLowerCase() === 'reviewer@pashuraksha.com';
 
   const [modalVisible, setModalVisible] = useState(false);
   const [modalTitle, setModalTitle] = useState('');
@@ -56,18 +52,11 @@ export default function DetailsScreen() {
     }).catch(() => {});
   }, []);
 
-  // Set display name from Clerk or use reviewer fallback
+  // Set display name from Clerk
   useEffect(() => {
     if (!userLoaded) return;
-    if (isReviewer) {
-      setDisplayName('App Reviewer');
-      setPhone('9999999999');
-      setAddress('Animal Rescue Center, New Delhi');
-      setNgoCoords({ latitude: 28.6139, longitude: 77.2090 });
-    } else {
-      setDisplayName(user?.fullName || '');
-    }
-  }, [userLoaded, user?.fullName, isReviewer]);
+    setDisplayName(user?.fullName || '');
+  }, [userLoaded, user?.fullName]);
 
   useEffect(() => {
     const checkExistingProfile = async () => {
@@ -108,16 +97,6 @@ export default function DetailsScreen() {
     checkExistingProfile();
   }, [authLoaded, isSignedIn, userLoaded, user?.id]);
 
-  // Auto-submit for reviewer account once profile check is done
-  useEffect(() => {
-    if (!checkingProfile && isReviewer && !autoSubmittedRef.current && phone.length === 10 && displayName) {
-      autoSubmittedRef.current = true;
-      // Small delay to let the UI render first
-      const timer = setTimeout(() => handleSubmit(), 500);
-      return () => clearTimeout(timer);
-    }
-  }, [checkingProfile, isReviewer, phone, displayName, role]);
-
   const requestNgoLocation = async () => {
     setGettingNgoLocation(true);
     try {
@@ -154,8 +133,8 @@ export default function DetailsScreen() {
       return;
     }
 
-    const finalAddress = address.trim() || (isReviewer ? 'Animal Rescue Center, New Delhi' : '');
-    const finalCoords = ngoCoords || (isReviewer ? { latitude: 28.6139, longitude: 77.2090 } : null);
+    const finalAddress = address.trim();
+    const finalCoords = ngoCoords;
 
     if (role === 'NGO') {
       if (!finalAddress || !finalCoords) {
@@ -172,7 +151,6 @@ export default function DetailsScreen() {
     try {
       const token = await getToken();
       const payload = {
-        clerkId: user?.id,
         name: displayName || user?.fullName,
         email: user?.primaryEmailAddress?.emailAddress,
         phone,
@@ -182,7 +160,7 @@ export default function DetailsScreen() {
             type: 'Point',
             coordinates: [finalCoords.longitude, finalCoords.latitude]
           },
-          ngoDetails: { address: finalAddress, isVerified: isReviewer ? true : false }
+          ngoDetails: { address: finalAddress }
         })
       };
 

@@ -274,9 +274,11 @@ export default function NgoCasesScreen() {
 										<TouchableOpacity 
 											style={styles.directionCircle}
 											onPress={() => {
-												const lat = selectedCase?.location?.coordinates[1];
-												const lng = selectedCase?.location?.coordinates[0];
-												if (lat && lng) Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`);
+												const lat = selectedCase?.location?.coordinates?.[1];
+												const lng = selectedCase?.location?.coordinates?.[0];
+												if (typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng)) {
+													Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`);
+												}
 											}}
 										>
 											<Ionicons name="navigate" size={24} color="#FFF" />
