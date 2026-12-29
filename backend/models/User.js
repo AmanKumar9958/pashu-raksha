@@ -10,7 +10,8 @@ const userSchema = new mongoose.Schema({
     },
     name: {
         type: String,
-        required: true
+        required: true,
+        maxlength: 120
     },
     email: {
         type: String, 
@@ -31,20 +32,21 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true,
         minlength: 10,
-        maxlength: 10
+        maxlength: 10,
+        match: [/^\d{10}$/, 'Phone must be 10 digits']
     },
     ngoDetails: {
         isVerified: {type: Boolean, default: false},
         specialization: [String],
-        availableUnits: {type: Number, default: 0},
-        address: String,
+        availableUnits: {type: Number, default: 0, min: 0},
+        address: {type: String, maxlength: 500},
         createdAt: {type: Date, default: Date.now},
         suitableFor: {type: [String], default: []},
-        beds: {type: Number, default: 0},
-        animalCapacity: {type: Number, default: 0},
-        totalVolunteers: {type: Number, default: 0},
-        ambulances: {type: Number, default: 0},
-        medicalFacilities: {type: String, default: ''}
+        beds: {type: Number, default: 0, min: 0},
+        animalCapacity: {type: Number, default: 0, min: 0},
+        totalVolunteers: {type: Number, default: 0, min: 0},
+        ambulances: {type: Number, default: 0, min: 0},
+        medicalFacilities: {type: String, default: '', maxlength: 1000}
     }
 });
 

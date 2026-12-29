@@ -14,11 +14,13 @@ const caseSchema = mongoose.Schema({
     },
     description: { 
         type: String, 
-        required: true 
+        required: true,
+        maxlength: 2000
     },
     animalType: {
         type: String,
-        default: ''
+        default: '',
+        maxlength: 100
     },
     category: { 
         type: String, 
@@ -42,7 +44,8 @@ const caseSchema = mongoose.Schema({
     },
     locationText: {
         type: String,
-        default: ''
+        default: '',
+        maxlength: 500
     },
     assignedNGO: {
         type: mongoose.Schema.Types.ObjectId, 

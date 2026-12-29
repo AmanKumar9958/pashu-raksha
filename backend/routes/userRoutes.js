@@ -1,13 +1,22 @@
 import express from 'express';
-import { syncUser, getUserProfile } from '../controllers/userController.js'; // getUserProfile import karein
+import rateLimit from 'express-rate-limit';
+import { syncUser, getUserProfile } from '../controllers/userController.js';
 import { protect, requireAuth } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-// Profile update/sync karne ke liye
-router.post('/sync', protect, requireAuth, syncUser);
+const syncLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, message: 'Too many profile sync requests, please try again later.' },
+});
 
-// Profile fetch karne ke liye (Corrected)
-router.get('/profile/:clerkId', protect, getUserProfile); 
+// Profile update/sync karne ke liye
+router.post('/sync', syncLimiter, protect, requireAuth, syncUser);
+
+// Profile fetch karne ke liye
+router.get('/profile/:clerkId', protect, getUserProfile);
 
 export default router;
