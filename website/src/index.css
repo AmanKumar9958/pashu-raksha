@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-ink: #11221F;
+  --color-muted: #526460;
+  --color-surface: #FFFFFF;
+  --color-canvas: #F8FAF9;
+  --color-line: #E2EAE7;
+  --color-brand: #0D9488;
+  --color-brand-dark: #0F766E;
+  --color-brand-soft: #E6F7F4;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
