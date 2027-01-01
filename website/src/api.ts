@@ -24,6 +24,14 @@ export function fetchSuccessStories(limit = 24): Promise<{ savedThisMonth: numbe
   return requestJson(`/cases/success?limit=${limit}`);
 }
 
+export function fetchPublicCases(limit = 24, status?: string): Promise<RescueStory[]> {
+  const query = new URLSearchParams({ limit: String(limit) });
+  if (status && status !== 'ALL') {
+    query.set('status', status);
+  }
+  return requestJson(`/cases/public?${query.toString()}`);
+}
+
 export function fetchPublicStats(): Promise<PublicStats> {
   return requestJson('/cases/stats');
 }

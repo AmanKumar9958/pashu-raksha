@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeftRight,
+  Calendar,
   Camera,
   CheckCircle2,
+  Clock,
   HeartHandshake,
   MapPin,
   MessageSquarePlus,
@@ -9,8 +12,9 @@ import {
   RefreshCw,
   ShieldCheck,
   Star,
+  Truck,
 } from 'lucide-react';
-import { fetchPublicStats, fetchReviews, fetchSuccessStories } from './api';
+import { fetchPublicCases, fetchPublicStats, fetchReviews, fetchSuccessStories } from './api';
 import { PrivacyPolicy } from './components/PrivacyPolicy';
 import { ReviewModal } from './components/ReviewModal';
 import { StarRating } from './components/StarRating';
@@ -30,6 +34,40 @@ const SOURCE_LABELS: Record<ReviewItem['source'], string> = {
   google_play: 'Google Play',
 };
 
+const CASE_STATUS_META: Record<string, { label: string; badge: string; dot: string; icon: typeof Clock }> = {
+  PENDING: {
+    label: 'Pending',
+    badge: 'bg-amber-500/95 text-white',
+    dot: 'bg-amber-400',
+    icon: Clock,
+  },
+  'IN PROGRESS': {
+    label: 'In Progress',
+    badge: 'bg-sky-600/95 text-white',
+    dot: 'bg-sky-500',
+    icon: Truck,
+  },
+  RESOLVED: {
+    label: 'Resolved',
+    badge: 'bg-emerald-600/95 text-white',
+    dot: 'bg-emerald-500',
+    icon: CheckCircle2,
+  },
+  TRANSFERRED: {
+    label: 'Transferred',
+    badge: 'bg-indigo-600/95 text-white',
+    dot: 'bg-indigo-500',
+    icon: ArrowLeftRight,
+  },
+};
+
+function parseCondition(raw?: string): string {
+  const text = String(raw || '').trim();
+  if (!text) return 'Condition reported';
+  const idx = text.indexOf('. ');
+  return idx > 0 ? text.slice(0, idx).trim() : text;
+}
+
 export default function App() {
   const [pathname, setPathname] = useState(() => window.location.pathname);
 
@@ -48,6 +86,7 @@ export default function App() {
   }, []);
 
   const [stories, setStories] = useState<RescueStory[]>([]);
+  const [reportedCases, setReportedCases] = useState<RescueStory[]>([]);
   const [savedThisMonth, setSavedThisMonth] = useState(0);
   const [stats, setStats] = useState<PublicStats | null>(null);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
@@ -55,6 +94,7 @@ export default function App() {
   const [totalReviews, setTotalReviews] = useState(0);
 
   const [animalFilter, setAnimalFilter] = useState('All');
+  const [caseStatusFilter, setCaseStatusFilter] = useState('ALL');
   const [sourceFilter, setSourceFilter] = useState<'all' | ReviewItem['source']>('all');
   const [selectedStory, setSelectedStory] = useState<RescueStory | null>(null);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
@@ -62,16 +102,19 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [storiesError, setStoriesError] = useState<string | null>(null);
+  const [casesError, setCasesError] = useState<string | null>(null);
   const [reviewsError, setReviewsError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const loadData = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
     setStoriesError(null);
+    setCasesError(null);
     setReviewsError(null);
 
-    const [storiesRes, statsRes, reviewsRes] = await Promise.allSettled([
+    const [storiesRes, casesRes, statsRes, reviewsRes] = await Promise.allSettled([
       fetchSuccessStories(24),
+      fetchPublicCases(24, caseStatusFilter),
       fetchPublicStats(),
       fetchReviews(30, sourceFilter),
     ]);
@@ -81,6 +124,12 @@ export default function App() {
       setSavedThisMonth(storiesRes.value.savedThisMonth || 0);
     } else {
       setStoriesError('Could not load rescue stories from the server right now.');
+    }
+
+    if (casesRes.status === 'fulfilled') {
+      setReportedCases(casesRes.value || []);
+    } else {
+      setCasesError('Could not load reported cases from the server right now.');
     }
 
     if (statsRes.status === 'fulfilled') {
@@ -98,7 +147,7 @@ export default function App() {
     setLastUpdated(new Date());
     setLoading(false);
     setRefreshing(false);
-  }, [sourceFilter]);
+  }, [sourceFilter, caseStatusFilter]);
 
   useEffect(() => {
     loadData();
@@ -140,6 +189,9 @@ export default function App() {
           </a>
 
           <nav className="hidden items-center gap-7 text-sm font-medium text-muted md:flex">
+            <a href="#cases" className="transition hover:text-ink">
+              Reported Cases
+            </a>
             <a href="#stories" className="transition hover:text-ink">
               Rescue Stories
             </a>
@@ -234,6 +286,135 @@ export default function App() {
                 <Star size={18} className="fill-amber-400 text-amber-400" />
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Reported Cases */}
+        <section id="cases" className="border-t border-line bg-canvas py-16 sm:py-24">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+              <div>
+                <p className="text-sm font-semibold text-brand-dark">Live Rescue Feed</p>
+                <h2 className="font-display mt-1 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+                  Reported Cases
+                </h2>
+                <p className="mt-2 text-sm text-muted">
+                  Real-time status of animals reported across the community. Reporter details stay private.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {(['ALL', 'PENDING', 'IN PROGRESS', 'RESOLVED', 'TRANSFERRED'] as const).map((status) => {
+                  const meta = status !== 'ALL' ? CASE_STATUS_META[status] : null;
+                  const active = caseStatusFilter === status;
+                  return (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => setCaseStatusFilter(status)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                        active
+                          ? 'bg-ink text-white'
+                          : 'border border-line bg-surface text-muted hover:text-ink'
+                      }`}
+                    >
+                      {meta && <span className={`h-2 w-2 rounded-full ${active ? 'bg-white' : meta.dot}`} />}
+                      {status === 'ALL' ? 'All Statuses' : meta?.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {casesError && (
+              <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
+                {casesError}
+              </div>
+            )}
+
+            {loading ? (
+              <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {[1, 2, 3].map((idx) => (
+                  <div key={idx} className="overflow-hidden rounded-3xl border border-line bg-surface">
+                    <div className="aspect-[16/10] animate-pulse bg-line/70" />
+                    <div className="space-y-3 p-5">
+                      <div className="h-5 w-1/2 animate-pulse rounded bg-line" />
+                      <div className="h-4 w-3/4 animate-pulse rounded bg-line/80" />
+                      <div className="h-10 w-full animate-pulse rounded-xl bg-line/60" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : reportedCases.length === 0 ? (
+              <div className="mt-10 rounded-3xl border border-dashed border-line bg-surface p-12 text-center">
+                <PawPrint size={32} className="mx-auto text-muted/60" />
+                <h3 className="font-display mt-4 text-xl font-semibold text-ink">
+                  No reported cases found
+                </h3>
+                <p className="mx-auto mt-2 max-w-md text-sm text-muted">
+                  Try another status filter or check back shortly — new cases appear automatically in real time.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {reportedCases.map((item) => {
+                  const statusKey = String(item.status || 'PENDING').toUpperCase();
+                  const meta = CASE_STATUS_META[statusKey] || CASE_STATUS_META.PENDING;
+                  const StatusIcon = meta.icon;
+                  return (
+                    <article
+                      key={item._id}
+                      onClick={() => setSelectedStory(item)}
+                      className="group flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-xs transition duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl"
+                    >
+                      <div className="relative aspect-[16/10] overflow-hidden bg-line/40">
+                        <img
+                          src={item.image}
+                          alt={item.animalType ? `${item.animalType} reported` : 'Reported animal'}
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 bg-gradient-to-b from-black/45 via-black/15 to-transparent p-3.5">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur-xs ${meta.badge}`}
+                          >
+                            <StatusIcon size={12} />
+                            {meta.label}
+                          </span>
+                          {item.category && (
+                            <span className="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink backdrop-blur-xs">
+                              {item.category}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-1 flex-col p-5">
+                        <h3 className="font-display text-lg font-semibold text-ink">
+                          {item.animalType || 'Animal Case'}
+                        </h3>
+                        <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted">
+                          {parseCondition(item.description)}
+                        </p>
+
+                        <div className="mt-auto space-y-2 border-t border-line pt-4 text-xs text-muted">
+                          <div className="flex items-center gap-2">
+                            <MapPin size={14} className="shrink-0 text-brand" />
+                            <span className="truncate font-medium text-ink/85">
+                              {item.locationText || 'Location recorded'}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Calendar size={14} className="shrink-0 text-brand" />
+                            <span>Posted {formatDate(item.createdAt) || 'Recently'}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
 

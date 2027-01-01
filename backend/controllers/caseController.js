@@ -391,6 +391,32 @@ export const updateCaseStatus = async (req, res) => {
     }
 };
 
+// Public reported cases feed (NO reporter PII or exact GPS coordinates)
+export const getPublicCases = async (req, res) => {
+    try {
+        const limit = Math.min(parseLimit(req.query.limit, 24), 50);
+        const rawStatus = req.query.status ? normalizeStatus(req.query.status) : null;
+        const filter = rawStatus ? { status: rawStatus } : {};
+
+        const cases = await Case.find(filter)
+            .select('image description animalType category status locationText createdAt acceptedAt resolvedAt updatedAt')
+            .sort({ createdAt: -1 })
+            .limit(limit);
+
+        return res.status(200).json({
+            success: true,
+            length: cases.length,
+            data: cases,
+        });
+    } catch (error) {
+        console.error(`Error fetching public cases: ${error.message}`);
+        return res.status(500).json({
+            success: false,
+            message: 'Server Error',
+        });
+    }
+};
+
 // Public aggregate stats (NO PII)
 export const getPublicStats = async (req, res) => {
     try {
