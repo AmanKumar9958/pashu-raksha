@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, RefreshControl, TouchableOpacity, Alert, Modal, ScrollView, Linking, Pressable, LayoutAnimation, Platform, UIManager } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useUser, useAuth } from '@clerk/clerk-expo';
@@ -13,6 +13,8 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 export default function NgoCasesScreen() {
 	const { user } = useUser();
 	const { getToken } = useAuth();
+	const getTokenRef = useRef(getToken);
+	getTokenRef.current = getToken;
 	const [ongoingCases, setOngoingCases] = useState<any[]>([]);
 	const [completedCases, setCompletedCases] = useState<any[]>([]);
 	const [ngos, setNgos] = useState<any[]>([]);
@@ -29,7 +31,7 @@ export default function NgoCasesScreen() {
 	const fetchData = useCallback(async () => {
 		if (!user?.id) return;
 		try {
-			const token = await getToken();
+			const token = await getTokenRef.current();
 			// Fetch scope=all to get resolved cases too
 			const [casesRes, ngosRes] = await Promise.all([
 				axios.get(`${API_URL}/cases/ngo/${user.id}?scope=all`, { headers: { Authorization: `Bearer ${token}` } }),
@@ -48,7 +50,7 @@ export default function NgoCasesScreen() {
 			setLoading(false);
 			setRefreshing(false);
 		}
-	}, [user?.id, getToken]);
+	}, [user?.id]);
 
 	useEffect(() => {
 		fetchData();

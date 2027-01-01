@@ -71,6 +71,9 @@ export default function CitizenHome() {
     };
   }, []);
 
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
+
   const fetchMyCases = useCallback(async (showRefreshing = false) => {
     if (!isAuthLoaded || !isUserLoaded) return;
     if (!isSignedIn || !user?.id) {
@@ -82,7 +85,7 @@ export default function CitizenHome() {
     if (showRefreshing) setCasesRefreshing(true);
 
     try {
-      const token = await getToken();
+      const token = await getTokenRef.current();
       const response = await axios.get(`${API_URL}/cases/user/${user.id}`, {
         headers: { Authorization: `Bearer ${token}` },
         timeout: 10000,
@@ -96,7 +99,7 @@ export default function CitizenHome() {
       if (requestId !== casesRequestIdRef.current) return;
       if (showRefreshing) setCasesRefreshing(false);
     }
-  }, [getToken, isAuthLoaded, isSignedIn, isUserLoaded, user?.id]);
+  }, [isAuthLoaded, isSignedIn, isUserLoaded, user?.id]);
 
   useEffect(() => {
     fetchMyCases();
